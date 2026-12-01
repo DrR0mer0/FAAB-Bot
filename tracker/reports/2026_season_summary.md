@@ -1,121 +1,121 @@
 # O.D.D.S. vs the baselines -- 2026 season to date
 
-_8 scored week(s): 4, 5, 6, 7, 8, 9, 10, 11. One run per week (the first snapshot)._
+_9 scored week(s): 4, 5, 6, 7, 8, 9, 10, 11, 12. One run per week (the first snapshot)._
 
-_The tables that follow are the official season record: week 4 `sun`, week 5 `thu`, week 6 `thu`, week 7 `thu`, week 8 `thu`, week 9 `thu`, week 10 `thu`, week 11 `thu`. The same numbers from each week's Sunday run are further down, for observation only._
+_The tables that follow are the official season record: week 4 `sun`, week 5 `thu`, week 6 `thu`, week 7 `thu`, week 8 `thu`, week 9 `thu`, week 10 `thu`, week 11 `thu`, week 12 `thu`. The same numbers from each week's Sunday run are further down, for observation only._
 
 ## All eligible players
 
-### Top 10 (8 week(s))
+### Top 10 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 38.8% (28.7-48.8) | 23.8% (15.0-31.2) | 80% (62-94) | 77% (56-93) |
-| O.D.D.S. shadow (10-feature) | 43.8% (35.0-53.8) | 27.5% (20.0-36.2) | 88% (81-95) | 84% (72-93) |
-| Dart (avg of random draws) | 22.1% (21.0-23.4) | 12.3% (11.2-13.8) | - | - |
-| Snap-share heuristic | 32.5% (21.2-43.8) | 15.0% (8.8-23.8) | 68% (45-90) | 56% (39-73) |
-| Last week's points | 55.0% (47.5-61.3) | 8.8% (3.8-13.8) | 97% (95-99) | 40% (24-59) |
+| O.D.D.S. (13-feature) | 38.9% (28.9-47.8) | 23.3% (15.6-30.0) | 82% (65-94) | 77% (58-91) |
+| O.D.D.S. shadow (10-feature) | 44.4% (36.7-52.2) | 28.9% (21.1-36.7) | 90% (83-96) | 85% (75-94) |
+| Dart (avg of random draws) | 22.0% (20.9-23.2) | 12.3% (11.3-13.6) | - | - |
+| Snap-share heuristic | 32.2% (22.2-42.2) | 14.4% (8.9-22.2) | 69% (48-88) | 55% (39-71) |
+| Last week's points | 57.8% (50.0-65.6) | 12.2% (5.6-21.1) | 98% (95-100) | 47% (28-68) |
 
-### Top 25 (8 week(s))
+### Top 25 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 29.5% (23.0-36.0) | 18.5% (10.5-26.5) | 75% (54-92) | 65% (40-88) |
-| O.D.D.S. shadow (10-feature) | 34.5% (29.5-39.0) | 22.0% (16.5-27.5) | 89% (80-97) | 83% (67-95) |
-| Dart (avg of random draws) | 21.4% (20.7-22.1) | 12.5% (11.1-14.1) | - | - |
-| Snap-share heuristic | 24.5% (19.0-30.5) | 15.0% (11.5-19.0) | 61% (41-78) | 63% (48-78) |
-| Last week's points | 43.5% (40.0-46.5) | 12.0% (9.0-14.5) | 99% (98-100) | 50% (34-64) |
+| O.D.D.S. (13-feature) | 29.8% (23.6-35.6) | 18.7% (11.6-25.8) | 77% (57-92) | 67% (44-89) |
+| O.D.D.S. shadow (10-feature) | 34.7% (30.2-38.7) | 21.3% (16.4-26.2) | 90% (82-97) | 81% (67-93) |
+| Dart (avg of random draws) | 21.3% (20.7-22.0) | 12.4% (11.2-13.9) | - | - |
+| Snap-share heuristic | 24.0% (19.1-29.3) | 13.8% (9.8-17.8) | 59% (43-75) | 57% (39-73) |
+| Last week's points | 44.4% (40.9-48.0) | 12.9% (9.8-15.6) | 99% (98-100) | 54% (39-69) |
 
 ## Sleeper pool -- under 50% owned at pick time
 
-### Top 10 (8 week(s))
+### Top 10 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 15.0% (7.5-23.8) | 18.8% (8.8-30.0) | 61% (37-82) | 71% (49-91) |
-| O.D.D.S. shadow (10-feature) | 26.2% (17.5-36.2) | 23.8% (16.2-32.5) | 82% (68-95) | 83% (72-94) |
-| Dart (avg of random draws) | 10.5% (8.6-12.5) | 8.5% (7.2-10.2) | - | - |
-| Snap-share heuristic | 15.0% (11.2-18.8) | 11.2% (7.5-15.0) | 68% (58-77) | 62% (46-76) |
-| Last week's points | 18.8% (12.5-26.2) | 11.2% (5.0-20.0) | 73% (60-86) | 54% (38-72) |
+| O.D.D.S. (13-feature) | 14.4% (7.8-22.2) | 17.8% (8.9-27.8) | 61% (40-80) | 71% (52-88) |
+| O.D.D.S. shadow (10-feature) | 24.4% (16.7-33.3) | 21.1% (12.2-31.1) | 80% (67-92) | 77% (60-91) |
+| Dart (avg of random draws) | 10.2% (8.4-12.1) | 8.2% (7.0-9.8) | - | - |
+| Snap-share heuristic | 13.3% (8.9-17.8) | 10.0% (5.6-14.4) | 63% (49-75) | 58% (42-73) |
+| Last week's points | 17.8% (12.2-25.6) | 10.0% (3.3-18.9) | 72% (61-84) | 51% (36-68) |
 
-### Top 25 (8 week(s))
+### Top 25 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 21.5% (17.0-26.0) | 17.5% (13.0-22.0) | 81% (66-93) | 86% (70-98) |
-| O.D.D.S. shadow (10-feature) | 20.0% (15.5-24.0) | 17.5% (14.0-21.0) | 78% (57-93) | 84% (70-96) |
-| Dart (avg of random draws) | 13.7% (12.6-14.9) | 8.7% (7.6-10.1) | - | - |
-| Snap-share heuristic | 15.0% (12.5-18.5) | 10.0% (6.0-14.5) | 56% (44-70) | 55% (36-75) |
-| Last week's points | 24.5% (20.0-28.5) | 11.5% (8.0-15.0) | 91% (80-97) | 64% (49-82) |
+| O.D.D.S. (13-feature) | 20.0% (15.1-24.9) | 16.4% (12.0-20.9) | 76% (59-90) | 83% (68-96) |
+| O.D.D.S. shadow (10-feature) | 18.7% (14.2-22.7) | 16.4% (12.9-20.0) | 73% (53-90) | 81% (68-94) |
+| Dart (avg of random draws) | 13.4% (12.3-14.6) | 8.5% (7.6-9.8) | - | - |
+| Snap-share heuristic | 14.2% (11.6-17.3) | 9.3% (5.3-13.8) | 53% (41-67) | 52% (34-71) |
+| Last week's points | 24.9% (20.9-28.4) | 11.6% (8.4-14.7) | 92% (83-98) | 66% (51-81) |
 
 ## Plain-English read
 
-- All eligible players, top 10, top-24 finish: O.D.D.S. minus dart = +16.7 points (95% CI +7.0 to +25.6) over 8 week(s) -- ahead of chance.
-- All eligible players, top 10, spike week: O.D.D.S. minus dart = +11.4 points (95% CI +3.3 to +18.5) over 8 week(s) -- ahead of chance.
-- All eligible players, top 25, top-24 finish: O.D.D.S. minus dart = +8.1 points (95% CI +1.7 to +14.1) over 8 week(s) -- ahead of chance.
-- All eligible players, top 25, spike week: O.D.D.S. minus dart = +6.0 points (95% CI -0.9 to +13.3) over 8 week(s) -- not distinguishable from chance.
-- Sleeper pool -- under 50% owned at pick time, top 10, top-24 finish: O.D.D.S. minus dart = +4.5 points (95% CI -4.2 to +14.2) over 8 week(s) -- not distinguishable from chance.
-- Sleeper pool -- under 50% owned at pick time, top 10, spike week: O.D.D.S. minus dart = +10.2 points (95% CI +0.9 to +20.7) over 8 week(s) -- ahead of chance.
-- Sleeper pool -- under 50% owned at pick time, top 25, top-24 finish: O.D.D.S. minus dart = +7.8 points (95% CI +3.6 to +11.7) over 8 week(s) -- ahead of chance.
-- Sleeper pool -- under 50% owned at pick time, top 25, spike week: O.D.D.S. minus dart = +8.8 points (95% CI +4.7 to +12.5) over 8 week(s) -- ahead of chance.
+- All eligible players, top 10, top-24 finish: O.D.D.S. minus dart = +16.9 points (95% CI +8.2 to +24.7) over 9 week(s) -- ahead of chance.
+- All eligible players, top 10, spike week: O.D.D.S. minus dart = +11.1 points (95% CI +3.7 to +17.6) over 9 week(s) -- ahead of chance.
+- All eligible players, top 25, top-24 finish: O.D.D.S. minus dart = +8.4 points (95% CI +2.6 to +13.8) over 9 week(s) -- ahead of chance.
+- All eligible players, top 25, spike week: O.D.D.S. minus dart = +6.2 points (95% CI -0.1 to +12.6) over 9 week(s) -- not distinguishable from chance.
+- Sleeper pool -- under 50% owned at pick time, top 10, top-24 finish: O.D.D.S. minus dart = +4.3 points (95% CI -3.5 to +12.7) over 9 week(s) -- not distinguishable from chance.
+- Sleeper pool -- under 50% owned at pick time, top 10, spike week: O.D.D.S. minus dart = +9.5 points (95% CI +1.0 to +18.9) over 9 week(s) -- ahead of chance.
+- Sleeper pool -- under 50% owned at pick time, top 25, top-24 finish: O.D.D.S. minus dart = +6.6 points (95% CI +2.4 to +10.8) over 9 week(s) -- ahead of chance.
+- Sleeper pool -- under 50% owned at pick time, top 25, spike week: O.D.D.S. minus dart = +7.9 points (95% CI +4.1 to +11.6) over 9 week(s) -- ahead of chance.
 
 ## Observation only: Sunday runs
 
-_Not the official record. The season record above takes each week's first snapshot (the `thu` run when the week has one). This section recomputes the same season-to-date numbers from each week's `sun` run instead -- 8 week(s): 4, 5, 6, 7, 8, 9, 10, 11. It is printed every week, whichever of the two looks better._
+_Not the official record. The season record above takes each week's first snapshot (the `thu` run when the week has one). This section recomputes the same season-to-date numbers from each week's `sun` run instead -- 9 week(s): 4, 5, 6, 7, 8, 9, 10, 11, 12. It is printed every week, whichever of the two looks better._
 
 ### All eligible players -- Sunday runs
 
-#### Top 10 (8 week(s))
+#### Top 10 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 42.5% (32.5-53.8) | 25.0% (17.5-31.2) | 84% (71-95) | 80% (66-92) |
-| O.D.D.S. shadow (10-feature) | 46.2% (40.0-53.8) | 28.7% (21.2-37.5) | 92% (85-97) | 85% (74-95) |
-| Dart (avg of random draws) | 23.1% (22.5-23.9) | 12.8% (11.7-14.3) | - | - |
-| Snap-share heuristic | 36.2% (25.0-47.5) | 18.8% (11.2-27.5) | 73% (53-90) | 64% (45-81) |
-| Last week's points | 56.2% (47.5-65.0) | 12.5% (7.5-18.8) | 97% (93-99) | 49% (33-67) |
+| O.D.D.S. (13-feature) | 42.2% (33.3-52.2) | 24.4% (17.8-30.0) | 84% (72-94) | 79% (67-90) |
+| O.D.D.S. shadow (10-feature) | 46.7% (40.0-52.2) | 28.9% (22.2-36.7) | 92% (86-97) | 86% (75-94) |
+| Dart (avg of random draws) | 23.4% (22.6-24.2) | 12.8% (11.8-14.2) | - | - |
+| Snap-share heuristic | 36.7% (26.7-46.7) | 18.9% (12.2-26.7) | 75% (56-90) | 65% (48-81) |
+| Last week's points | 56.7% (48.9-64.4) | 13.3% (7.8-18.9) | 97% (94-99) | 52% (36-68) |
 
-#### Top 25 (8 week(s))
+#### Top 25 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 33.0% (27.0-38.5) | 21.0% (14.5-27.5) | 77% (55-94) | 77% (55-95) |
-| O.D.D.S. shadow (10-feature) | 37.0% (33.5-40.5) | 24.0% (19.5-28.5) | 90% (83-96) | 89% (81-96) |
-| Dart (avg of random draws) | 24.1% (22.7-25.6) | 13.2% (12.0-14.6) | - | - |
-| Snap-share heuristic | 28.5% (24.0-32.5) | 15.0% (12.0-18.0) | 67% (46-86) | 61% (49-71) |
-| Last week's points | 47.0% (44.0-50.0) | 12.0% (9.5-14.0) | 99% (98-100) | 47% (31-62) |
+| O.D.D.S. (13-feature) | 32.9% (27.6-37.8) | 20.9% (15.1-26.7) | 79% (59-94) | 78% (58-94) |
+| O.D.D.S. shadow (10-feature) | 36.9% (33.8-40.0) | 23.1% (19.1-27.6) | 91% (84-96) | 87% (79-95) |
+| Dart (avg of random draws) | 23.7% (22.2-25.2) | 13.1% (12.0-14.3) | - | - |
+| Snap-share heuristic | 27.6% (23.1-32.0) | 14.7% (12.0-17.3) | 66% (46-82) | 60% (49-70) |
+| Last week's points | 45.8% (42.2-49.8) | 12.0% (9.8-13.8) | 99% (98-100) | 47% (33-60) |
 
 ### Sleeper pool -- under 50% owned at pick time -- Sunday runs
 
-#### Top 10 (8 week(s))
+#### Top 10 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 20.0% (11.2-30.0) | 20.0% (11.2-30.0) | 64% (44-83) | 73% (55-88) |
-| O.D.D.S. shadow (10-feature) | 28.7% (20.0-37.5) | 25.0% (20.0-28.7) | 82% (64-96) | 88% (77-96) |
-| Dart (avg of random draws) | 12.5% (10.8-14.5) | 9.3% (8.5-10.3) | - | - |
-| Snap-share heuristic | 15.0% (11.2-18.8) | 10.0% (5.0-15.0) | 60% (51-70) | 55% (36-72) |
-| Last week's points | 21.2% (17.5-25.0) | 10.0% (5.0-16.2) | 78% (70-85) | 51% (36-68) |
+| O.D.D.S. (13-feature) | 17.8% (8.9-26.7) | 17.8% (8.9-27.8) | 59% (38-78) | 68% (48-85) |
+| O.D.D.S. shadow (10-feature) | 26.7% (17.8-35.6) | 22.2% (14.4-27.8) | 79% (63-93) | 81% (63-95) |
+| Dart (avg of random draws) | 12.2% (10.5-14.1) | 9.0% (8.2-10.0) | - | - |
+| Snap-share heuristic | 14.4% (11.1-17.8) | 10.0% (5.6-14.4) | 60% (51-69) | 56% (40-71) |
+| Last week's points | 20.0% (15.6-24.4) | 8.9% (3.3-15.6) | 76% (68-83) | 48% (33-64) |
 
-#### Top 25 (8 week(s))
+#### Top 25 (9 week(s))
 
 | Model | Top-24 rate (95% CI) | Spike rate (95% CI) | Mean dart pctile, top-24 (95% CI) | Mean dart pctile, spike (95% CI) |
 |---|---|---|---|---|
-| O.D.D.S. (13-feature) | 25.0% (20.5-30.0) | 19.0% (16.0-22.5) | 84% (69-94) | 90% (80-97) |
-| O.D.D.S. shadow (10-feature) | 21.5% (19.0-24.0) | 19.5% (15.5-23.5) | 78% (66-87) | 88% (77-97) |
-| Dart (avg of random draws) | 16.0% (14.2-17.6) | 9.9% (9.0-10.9) | - | - |
-| Snap-share heuristic | 14.5% (12.0-16.5) | 10.5% (7.5-14.0) | 42% (32-54) | 53% (38-70) |
-| Last week's points | 26.5% (21.0-31.5) | 13.0% (8.5-18.0) | 89% (78-96) | 63% (44-82) |
+| O.D.D.S. (13-feature) | 23.1% (17.8-28.9) | 17.8% (14.2-21.3) | 76% (56-92) | 86% (73-96) |
+| O.D.D.S. shadow (10-feature) | 19.6% (15.1-23.6) | 17.8% (12.9-22.7) | 70% (49-85) | 81% (62-95) |
+| Dart (avg of random draws) | 15.8% (14.2-17.3) | 9.7% (8.9-10.6) | - | - |
+| Snap-share heuristic | 14.2% (12.0-16.4) | 10.2% (7.6-13.3) | 41% (32-52) | 53% (39-68) |
+| Last week's points | 26.7% (21.8-31.1) | 12.9% (8.9-17.3) | 90% (80-97) | 64% (48-81) |
 
 ### Thu vs Sun: the value of Friday/Saturday information
 
-_Top-10 spike hits among all eligible players, season to date, over the 7 week(s) that have both a `thu` and a `sun` run (5, 6, 7, 8, 9, 10, 11). The difference is Sunday minus Thursday: what waiting for Friday's and Saturday's news was worth. The two runs also draw from different pools -- the `sun` pool has no Thursday or early-game players -- and the dart line shows how much of a difference the pool alone makes._
+_Top-10 spike hits among all eligible players, season to date, over the 8 week(s) that have both a `thu` and a `sun` run (5, 6, 7, 8, 9, 10, 11, 12). The difference is Sunday minus Thursday: what waiting for Friday's and Saturday's news was worth. The two runs also draw from different pools -- the `sun` pool has no Thursday or early-game players -- and the dart line shows how much of a difference the pool alone makes._
 
-- O.D.D.S. (13-feature): thu 15/70, sun 16/70 -- **+1**
-- O.D.D.S. shadow (10-feature): thu 17/70, sun 18/70 -- **+1**
-- Dart (avg of random draws): thu 8.5/70, sun 8.8/70 -- **+0.4**
-- Snap-share heuristic: thu 10/70, sun 13/70 -- **+3**
-- Last week's points: thu 6/70, sun 9/70 -- **+3**
+- O.D.D.S. (13-feature): thu 17/80, sun 18/80 -- **+1**
+- O.D.D.S. shadow (10-feature): thu 21/80, sun 21/80 -- **0**
+- Dart (avg of random draws): thu 9.7/80, sun 10.1/80 -- **+0.5**
+- Snap-share heuristic: thu 11/80, sun 15/80 -- **+4**
+- Last week's points: thu 10/80, sun 11/80 -- **+1**
 
 
 ## Observation only: breakout trends
@@ -124,118 +124,118 @@ _Observation only, pre-registered 2026-10-20 (docs/tracker_handoff.md, decision 
 
 ### Multi-week payoff (weeks W..W+3 vs his trailing baseline)
 
-_Resolved: week 4, week 5, week 6, week 7, week 8. Pending: week 9 `thu` (needs week 12 final and loaded); week 10 `thu` (needs week 13 final and loaded); week 11 `thu` (needs week 14 final and loaded)._
+_Resolved: week 4, week 5, week 6, week 7, week 8, week 9. Pending: week 10 `thu` (needs week 13 final and loaded); week 11 `thu` (needs week 14 final and loaded); week 12 `thu` (needs week 15 final and loaded)._
 
 | Model | Pick set | Picks evaluated | Sustained breakouts | Rate | Mean lift (pts/game) | Dart rate | Dart percentile |
 |---|---|---:|---:|---:|---:|---:|---:|
-| O.D.D.S. (13-feature) | all_k10 | 42 | 7 | 17% | -0.67 | 7% | 99 |
-| O.D.D.S. shadow (10-feature) | all_k10 | 40 | 7 | 18% | -1.32 | 7% | 100 |
-| Snap-share heuristic | all_k10 | 40 | 3 | 8% | -0.88 | 7% | 59 |
-| Last week's points | all_k10 | 43 | 3 | 7% | -4.10 | 7% | 59 |
-| O.D.D.S. (13-feature) | all_k25 | 93 | 12 | 13% | -0.71 | 6% | 100 |
-| O.D.D.S. shadow (10-feature) | all_k25 | 98 | 17 | 17% | -0.71 | 6% | 100 |
-| Snap-share heuristic | all_k25 | 91 | 5 | 5% | -0.94 | 6% | 35 |
-| Last week's points | all_k25 | 99 | 5 | 5% | -3.96 | 6% | 22 |
-| O.D.D.S. (13-feature) | u50_k10 | 39 | 5 | 13% | -0.87 | 4% | 100 |
-| O.D.D.S. shadow (10-feature) | u50_k10 | 41 | 7 | 17% | -0.46 | 4% | 100 |
-| Snap-share heuristic | u50_k10 | 36 | 1 | 3% | -1.51 | 4% | 42 |
-| Last week's points | u50_k10 | 44 | 2 | 5% | -3.61 | 4% | 70 |
-| O.D.D.S. (13-feature) | u50_k25 | 87 | 8 | 9% | -1.28 | 4% | 100 |
-| O.D.D.S. shadow (10-feature) | u50_k25 | 92 | 9 | 10% | -0.58 | 4% | 100 |
-| Snap-share heuristic | u50_k25 | 87 | 3 | 3% | -1.32 | 4% | 31 |
-| Last week's points | u50_k25 | 99 | 4 | 4% | -2.49 | 4% | 48 |
+| O.D.D.S. (13-feature) | all_k10 | 50 | 8 | 16% | -0.64 | 7% | 99 |
+| O.D.D.S. shadow (10-feature) | all_k10 | 49 | 9 | 18% | -0.97 | 7% | 100 |
+| Snap-share heuristic | all_k10 | 48 | 4 | 8% | -1.13 | 7% | 61 |
+| Last week's points | all_k10 | 51 | 5 | 10% | -3.74 | 7% | 79 |
+| O.D.D.S. (13-feature) | all_k25 | 109 | 15 | 14% | -0.66 | 6% | 100 |
+| O.D.D.S. shadow (10-feature) | all_k25 | 116 | 19 | 16% | -0.59 | 6% | 100 |
+| Snap-share heuristic | all_k25 | 107 | 6 | 6% | -1.13 | 6% | 32 |
+| Last week's points | all_k25 | 113 | 7 | 6% | -3.86 | 6% | 46 |
+| O.D.D.S. (13-feature) | u50_k10 | 47 | 5 | 11% | -1.36 | 4% | 100 |
+| O.D.D.S. shadow (10-feature) | u50_k10 | 50 | 7 | 14% | -0.69 | 4% | 100 |
+| Snap-share heuristic | u50_k10 | 44 | 1 | 2% | -1.52 | 4% | 38 |
+| Last week's points | u50_k10 | 53 | 3 | 6% | -3.63 | 4% | 87 |
+| O.D.D.S. (13-feature) | u50_k25 | 103 | 8 | 8% | -1.48 | 4% | 100 |
+| O.D.D.S. shadow (10-feature) | u50_k25 | 108 | 9 | 8% | -0.80 | 4% | 100 |
+| Snap-share heuristic | u50_k25 | 103 | 3 | 3% | -1.16 | 4% | 26 |
+| Last week's points | u50_k25 | 117 | 5 | 4% | -2.50 | 4% | 60 |
 
 ### Role growth: snap share (W..W+2 vs W-3..W-1)
 
-_Resolved: week 4, week 5, week 6, week 7, week 8, week 9. Pending: week 10 `thu` (needs week 12 final and loaded); week 11 `thu` (needs week 13 final and loaded)._
+_Resolved: week 4, week 5, week 6, week 7, week 8, week 9, week 10. Pending: week 11 `thu` (needs week 13 final and loaded); week 12 `thu` (needs week 14 final and loaded)._
 
 | Model | Pick set | Picks evaluated | Role-growth hits | Rate | Mean change (pct pts) | Dart rate | Dart percentile |
 |---|---|---:|---:|---:|---:|---:|---:|
-| O.D.D.S. (13-feature) | all_k10 | 50 | 8 | 16% | -1.10 | 12% | 85 |
-| O.D.D.S. shadow (10-feature) | all_k10 | 49 | 12 | 24% | +1.31 | 12% | 100 |
-| Snap-share heuristic | all_k10 | 48 | 9 | 19% | -1.94 | 12% | 96 |
-| Last week's points | all_k10 | 51 | 5 | 10% | -2.04 | 12% | 35 |
-| O.D.D.S. (13-feature) | all_k25 | 109 | 16 | 15% | -3.48 | 11% | 94 |
-| O.D.D.S. shadow (10-feature) | all_k25 | 116 | 19 | 16% | -2.25 | 11% | 99 |
-| Snap-share heuristic | all_k25 | 107 | 19 | 18% | -0.08 | 11% | 100 |
-| Last week's points | all_k25 | 113 | 14 | 12% | -2.83 | 11% | 73 |
-| O.D.D.S. (13-feature) | u50_k10 | 47 | 6 | 13% | -7.02 | 10% | 79 |
-| O.D.D.S. shadow (10-feature) | u50_k10 | 50 | 6 | 12% | -4.74 | 10% | 67 |
-| Snap-share heuristic | u50_k10 | 44 | 8 | 18% | -3.18 | 10% | 98 |
-| Last week's points | u50_k10 | 53 | 7 | 13% | -4.10 | 10% | 80 |
-| O.D.D.S. (13-feature) | u50_k25 | 103 | 15 | 15% | -2.78 | 10% | 97 |
-| O.D.D.S. shadow (10-feature) | u50_k25 | 108 | 15 | 14% | -2.19 | 10% | 95 |
-| Snap-share heuristic | u50_k25 | 103 | 16 | 16% | -0.70 | 10% | 99 |
-| Last week's points | u50_k25 | 117 | 18 | 15% | -2.55 | 10% | 99 |
+| O.D.D.S. (13-feature) | all_k10 | 58 | 9 | 16% | -1.03 | 11% | 86 |
+| O.D.D.S. shadow (10-feature) | all_k10 | 57 | 12 | 21% | -1.48 | 11% | 99 |
+| Snap-share heuristic | all_k10 | 57 | 11 | 19% | -2.19 | 11% | 98 |
+| Last week's points | all_k10 | 60 | 5 | 8% | -4.06 | 11% | 20 |
+| O.D.D.S. (13-feature) | all_k25 | 125 | 17 | 14% | -3.83 | 11% | 88 |
+| O.D.D.S. shadow (10-feature) | all_k25 | 135 | 21 | 16% | -3.18 | 11% | 98 |
+| Snap-share heuristic | all_k25 | 125 | 20 | 16% | -1.01 | 11% | 99 |
+| Last week's points | all_k25 | 134 | 16 | 12% | -2.58 | 11% | 66 |
+| O.D.D.S. (13-feature) | u50_k10 | 54 | 6 | 11% | -7.66 | 10% | 64 |
+| O.D.D.S. shadow (10-feature) | u50_k10 | 58 | 7 | 12% | -3.96 | 10% | 71 |
+| Snap-share heuristic | u50_k10 | 52 | 10 | 19% | -2.31 | 10% | 99 |
+| Last week's points | u50_k10 | 61 | 9 | 15% | -3.54 | 10% | 90 |
+| O.D.D.S. (13-feature) | u50_k25 | 115 | 15 | 13% | -3.22 | 10% | 92 |
+| O.D.D.S. shadow (10-feature) | u50_k25 | 121 | 17 | 14% | -1.66 | 10% | 97 |
+| Snap-share heuristic | u50_k25 | 114 | 17 | 15% | -1.26 | 10% | 99 |
+| Last week's points | u50_k25 | 137 | 23 | 17% | -2.37 | 10% | 100 |
 
 ### Role growth: target share (W..W+2 vs W-3..W-1, RB/WR/TE)
 
-_Resolved: week 4, week 5, week 6, week 7, week 8, week 9. Pending: week 10 `thu` (needs week 12 final and loaded); week 11 `thu` (needs week 13 final and loaded)._
+_Resolved: week 4, week 5, week 6, week 7, week 8, week 9, week 10. Pending: week 11 `thu` (needs week 13 final and loaded); week 12 `thu` (needs week 14 final and loaded)._
 
 | Model | Pick set | Picks evaluated | Role-growth hits | Rate | Mean change (pct pts) | Dart rate | Dart percentile |
 |---|---|---:|---:|---:|---:|---:|---:|
-| O.D.D.S. (13-feature) | all_k10 | 49 | 7 | 14% | -0.93 | 13% | 66 |
-| O.D.D.S. shadow (10-feature) | all_k10 | 49 | 9 | 18% | -0.68 | 13% | 92 |
-| Snap-share heuristic | all_k10 | 47 | 8 | 17% | -0.56 | 13% | 85 |
-| Last week's points | all_k10 | 50 | 8 | 16% | -1.16 | 13% | 78 |
-| O.D.D.S. (13-feature) | all_k25 | 100 | 12 | 12% | -1.71 | 12% | 49 |
-| O.D.D.S. shadow (10-feature) | all_k25 | 116 | 21 | 18% | -0.79 | 12% | 99 |
-| Snap-share heuristic | all_k25 | 101 | 15 | 15% | -0.61 | 12% | 84 |
-| Last week's points | all_k25 | 104 | 18 | 17% | -1.68 | 12% | 97 |
-| O.D.D.S. (13-feature) | u50_k10 | 40 | 5 | 12% | -2.24 | 9% | 84 |
-| O.D.D.S. shadow (10-feature) | u50_k10 | 49 | 6 | 12% | -1.93 | 9% | 81 |
-| Snap-share heuristic | u50_k10 | 39 | 4 | 10% | -0.63 | 9% | 67 |
-| Last week's points | u50_k10 | 45 | 5 | 11% | -1.19 | 9% | 74 |
-| O.D.D.S. (13-feature) | u50_k25 | 74 | 10 | 14% | -1.55 | 9% | 96 |
-| O.D.D.S. shadow (10-feature) | u50_k25 | 101 | 12 | 12% | -0.65 | 9% | 87 |
-| Snap-share heuristic | u50_k25 | 79 | 6 | 8% | -0.27 | 9% | 30 |
-| Last week's points | u50_k25 | 93 | 9 | 10% | -1.49 | 9% | 62 |
+| O.D.D.S. (13-feature) | all_k10 | 57 | 9 | 16% | -0.37 | 13% | 75 |
+| O.D.D.S. shadow (10-feature) | all_k10 | 57 | 10 | 18% | -1.42 | 13% | 86 |
+| Snap-share heuristic | all_k10 | 56 | 12 | 21% | -0.11 | 13% | 98 |
+| Last week's points | all_k10 | 59 | 8 | 14% | -2.62 | 13% | 53 |
+| O.D.D.S. (13-feature) | all_k25 | 115 | 14 | 12% | -1.65 | 13% | 42 |
+| O.D.D.S. shadow (10-feature) | all_k25 | 135 | 24 | 18% | -1.38 | 13% | 98 |
+| Snap-share heuristic | all_k25 | 118 | 19 | 16% | -0.51 | 13% | 90 |
+| Last week's points | all_k25 | 124 | 22 | 18% | -1.61 | 13% | 98 |
+| O.D.D.S. (13-feature) | u50_k10 | 45 | 5 | 11% | -2.44 | 9% | 74 |
+| O.D.D.S. shadow (10-feature) | u50_k10 | 57 | 7 | 12% | -1.89 | 9% | 79 |
+| Snap-share heuristic | u50_k10 | 46 | 7 | 15% | -0.09 | 9% | 94 |
+| Last week's points | u50_k10 | 52 | 7 | 13% | -1.39 | 9% | 86 |
+| O.D.D.S. (13-feature) | u50_k25 | 81 | 10 | 12% | -1.60 | 9% | 89 |
+| O.D.D.S. shadow (10-feature) | u50_k25 | 113 | 13 | 12% | -0.74 | 9% | 82 |
+| Snap-share heuristic | u50_k25 | 88 | 10 | 11% | -0.03 | 9% | 80 |
+| Last week's points | u50_k25 | 108 | 12 | 11% | -1.36 | 9% | 77 |
 
 ### Crowd: ownership crosses 50% within 14 days (ESPN)
 
-_Resolved: week 4, week 5, week 6, week 7, week 8, week 9. Pending: week 10 `thu` (window closes 11-26 15:00 UTC); week 11 `thu` (window closes 12-03 15:00 UTC)._
+_Resolved: week 4, week 5, week 6, week 7, week 8, week 9, week 10. Pending: week 11 `thu` (window closes 12-03 15:00 UTC); week 12 `thu` (window closes 12-09 20:43 UTC)._
 
 | Model | Pick set | Picks evaluated | Crowd hits | Rate | Dart rate | Dart percentile |
 |---|---|---:|---:|---:|---:|---:|
-| O.D.D.S. (13-feature) | all_k10 | 9 | 3 | 33% | 4% | 100 |
-| O.D.D.S. shadow (10-feature) | all_k10 | 16 | 6 | 38% | 4% | 100 |
-| Snap-share heuristic | all_k10 | 25 | 1 | 4% | 4% | 59 |
-| Last week's points | all_k10 | 3 | 1 | 33% | 4% | 100 |
-| O.D.D.S. (13-feature) | all_k25 | 37 | 4 | 11% | 3% | 100 |
-| O.D.D.S. shadow (10-feature) | all_k25 | 39 | 10 | 26% | 3% | 100 |
-| Snap-share heuristic | all_k25 | 66 | 1 | 2% | 3% | 19 |
-| Last week's points | all_k25 | 17 | 4 | 24% | 3% | 100 |
-| O.D.D.S. (13-feature) | u50_k10 | 46 | 6 | 13% | 3% | 100 |
-| O.D.D.S. shadow (10-feature) | u50_k10 | 49 | 12 | 24% | 3% | 100 |
-| Snap-share heuristic | u50_k10 | 44 | 1 | 2% | 3% | 40 |
-| Last week's points | u50_k10 | 53 | 7 | 13% | 3% | 100 |
-| O.D.D.S. (13-feature) | u50_k25 | 103 | 12 | 12% | 3% | 100 |
-| O.D.D.S. shadow (10-feature) | u50_k25 | 107 | 13 | 12% | 3% | 100 |
-| Snap-share heuristic | u50_k25 | 104 | 2 | 2% | 3% | 17 |
-| Last week's points | u50_k25 | 117 | 11 | 9% | 3% | 100 |
+| O.D.D.S. (13-feature) | all_k10 | 12 | 3 | 25% | 3% | 100 |
+| O.D.D.S. shadow (10-feature) | all_k10 | 18 | 6 | 33% | 3% | 100 |
+| Snap-share heuristic | all_k10 | 33 | 1 | 3% | 3% | 56 |
+| Last week's points | all_k10 | 4 | 1 | 25% | 3% | 100 |
+| O.D.D.S. (13-feature) | all_k25 | 42 | 4 | 10% | 3% | 100 |
+| O.D.D.S. shadow (10-feature) | all_k25 | 45 | 10 | 22% | 3% | 100 |
+| Snap-share heuristic | all_k25 | 80 | 1 | 1% | 3% | 16 |
+| Last week's points | all_k25 | 23 | 4 | 17% | 3% | 100 |
+| O.D.D.S. (13-feature) | u50_k10 | 53 | 6 | 11% | 3% | 100 |
+| O.D.D.S. shadow (10-feature) | u50_k10 | 57 | 12 | 21% | 3% | 100 |
+| Snap-share heuristic | u50_k10 | 52 | 1 | 2% | 3% | 37 |
+| Last week's points | u50_k10 | 61 | 7 | 11% | 3% | 100 |
+| O.D.D.S. (13-feature) | u50_k25 | 115 | 12 | 10% | 3% | 100 |
+| O.D.D.S. shadow (10-feature) | u50_k25 | 120 | 13 | 11% | 3% | 100 |
+| Snap-share heuristic | u50_k25 | 115 | 2 | 2% | 3% | 14 |
+| Last week's points | u50_k25 | 137 | 11 | 8% | 3% | 100 |
 
 ### League add: added by a team in my league within 14 days
 
-_Resolved: week 6, week 7, week 8, week 9. Pending: week 4 `sun` (not evaluable: no league-availability snapshot with this run); week 5 `thu` (not evaluable: no league-availability snapshot with this run); week 10 `thu` (window closes 11-26 15:00 UTC); week 11 `thu` (window closes 12-03 15:00 UTC)._
+_Resolved: week 6, week 7, week 8, week 9, week 10. Pending: week 4 `sun` (not evaluable: no league-availability snapshot with this run); week 5 `thu` (not evaluable: no league-availability snapshot with this run); week 11 `thu` (window closes 12-03 15:00 UTC); week 12 `thu` (window closes 12-09 20:43 UTC)._
 
 | Model | Pick set | Picks evaluated | Added | Rate | Dart rate | Dart percentile |
 |---|---|---:|---:|---:|---:|---:|
-| O.D.D.S. (13-feature) | all_k10 | 8 | 3 | 38% | 10% | 100 |
-| O.D.D.S. shadow (10-feature) | all_k10 | 10 | 3 | 30% | 10% | 100 |
-| Snap-share heuristic | all_k10 | 19 | 3 | 16% | 10% | 85 |
-| Last week's points | all_k10 | 2 | 1 | 50% | 10% | 100 |
-| O.D.D.S. (13-feature) | all_k25 | 26 | 8 | 31% | 9% | 100 |
-| O.D.D.S. shadow (10-feature) | all_k25 | 27 | 10 | 37% | 9% | 100 |
-| Snap-share heuristic | all_k25 | 51 | 8 | 16% | 9% | 96 |
-| Last week's points | all_k25 | 11 | 5 | 45% | 9% | 100 |
-| O.D.D.S. (13-feature) | u50_k10 | 26 | 4 | 15% | 7% | 98 |
-| O.D.D.S. shadow (10-feature) | u50_k10 | 25 | 8 | 32% | 7% | 100 |
-| Snap-share heuristic | u50_k10 | 31 | 5 | 16% | 7% | 98 |
-| Last week's points | u50_k10 | 31 | 7 | 23% | 7% | 100 |
-| O.D.D.S. (13-feature) | u50_k25 | 57 | 10 | 18% | 6% | 100 |
-| O.D.D.S. shadow (10-feature) | u50_k25 | 59 | 13 | 22% | 6% | 100 |
-| Snap-share heuristic | u50_k25 | 67 | 7 | 10% | 6% | 97 |
-| Last week's points | u50_k25 | 65 | 13 | 20% | 6% | 100 |
+| O.D.D.S. (13-feature) | all_k10 | 11 | 3 | 27% | 10% | 100 |
+| O.D.D.S. shadow (10-feature) | all_k10 | 12 | 3 | 25% | 10% | 99 |
+| Snap-share heuristic | all_k10 | 27 | 4 | 15% | 10% | 84 |
+| Last week's points | all_k10 | 3 | 1 | 33% | 10% | 100 |
+| O.D.D.S. (13-feature) | all_k25 | 31 | 9 | 29% | 9% | 100 |
+| O.D.D.S. shadow (10-feature) | all_k25 | 32 | 11 | 34% | 9% | 100 |
+| Snap-share heuristic | all_k25 | 65 | 11 | 17% | 9% | 99 |
+| Last week's points | all_k25 | 17 | 5 | 29% | 9% | 100 |
+| O.D.D.S. (13-feature) | u50_k10 | 33 | 5 | 15% | 7% | 98 |
+| O.D.D.S. shadow (10-feature) | u50_k10 | 32 | 9 | 28% | 7% | 100 |
+| Snap-share heuristic | u50_k10 | 39 | 6 | 15% | 7% | 98 |
+| Last week's points | u50_k10 | 38 | 8 | 21% | 7% | 100 |
+| O.D.D.S. (13-feature) | u50_k25 | 67 | 11 | 16% | 6% | 100 |
+| O.D.D.S. shadow (10-feature) | u50_k25 | 72 | 15 | 21% | 6% | 100 |
+| Snap-share heuristic | u50_k25 | 78 | 10 | 13% | 6% | 100 |
+| Last week's points | u50_k25 | 81 | 14 | 17% | 6% | 100 |
 
 _The original crowd-hit table (every run, one stored dart draw) is still computed into `tr_crowd_results`; this section replaces it in the summary._
 
@@ -258,6 +258,7 @@ _The original crowd-hit table (every run, one stored dart draw) is still compute
 - **Under-50% pool, week 9 `thu` run:** 260 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Under-50% pool, week 10 `thu` run:** 245 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Under-50% pool, week 11 `thu` run:** 235 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
+- **Under-50% pool, week 12 `thu` run:** 305 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Under-50% pool, week 5 `sun` run:** 218 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Under-50% pool, week 6 `sun` run:** 192 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Under-50% pool, week 7 `sun` run:** 202 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
@@ -265,4 +266,5 @@ _The original crowd-hit table (every run, one stored dart draw) is still compute
 - **Under-50% pool, week 9 `sun` run:** 212 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Under-50% pool, week 10 `sun` run:** 205 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Under-50% pool, week 11 `sun` run:** 210 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
+- **Under-50% pool, week 12 `sun` run:** 210 players, 1 of them with **ownership unknown** (no roster-% row for them in the snapshot used). Unknown is not treated as under 50% or as 0%: those players are kept in the pool and counted here rather than dropped.
 - **Scoring note (week 8, Jalen Coker):** the official record scores him 10.6 from nflverse's weekly stats, a spike (threshold 10.0). Yahoo scores him 8.6: on CAR's last play he caught a lateral and fumbled, GB recovered, and the league docks 2 for a fumble lost. nflverse's play-by-play charges him with it and its weekly `fumbles_lost_total` counts it, but its receiving, rushing and sack fumble columns, the ones the tracker sums, don't. At 8.6 he is not a spike. In the week's official `thu` run that would change: O.D.D.S. (13-feature) top 10 spike hits 3 to 2 (dart percentile 93 to 79) and top 25 8 to 7 (100 to 99); snap-share heuristic top 25 5 to 4 (89 to 77); dart mean 1.21 to 1.17 (top 10) and 2.99 to 2.85 (top 25); the shadow, last week's points, every under-50% set and the `sun` run (Thursday players are not in its pool) are unchanged. In `verify_week.py`'s record: production precision@10 3/10 to 2/10, @25 8/25 to 7/25, shadow unchanged (4/10, 5/25), QB/RB/WR/TE base rate 37/296 to 36/296. Decision 17's week 8 count stays as logged (production 3, shadow 4; it would read 2 and 4); the rule is applied as written and this note rides alongside. If nflverse corrects the stats, check-stats will flag the week and the normal re-score applies.
