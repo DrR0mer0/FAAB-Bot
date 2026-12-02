@@ -50,7 +50,7 @@ Ordered roughly by dependency. Each one names its source and its status.
 - **Also:** fix the long-gone presumed starter in the same work.
 - **Baseline:** the v3 final model. Pre-registered group test, precision@10 per position plus the label-mechanism check.
 - **Feeds ODDS.2027** as a feature, and Trust (F) as the contingency input.
-- **Status:** design written, not pre-registered. Work DB `faab_history_v3_work.db` is kept for it.
+- **Status:** step 1 done 2026-12-02: the calibration of every live pre-game status against who sat, 2026 weeks 5–12, pre-registered in `docs/availability_layer_plan.md` (results: `evaluation/results/availability_calibration_2026.md`; headlines in that plan's section 11). Found no detectable train/serve gap for Questionable at this sample size, and saw that the touch-share starter rule picks backup QBs. Next: step 2's pre-registration (the combining rule, with the historical mapping fitted on past seasons only); weeks 13–17 are held back to check it once. Work DB `faab_history_v3_work.db` is kept for it.
 
 ### B. Walk-forward backtest infrastructure
 
@@ -152,3 +152,4 @@ Ordered roughly by dependency. Each one names its source and its status.
 ## Change log
 
 - 2026-11-30: created from a claude.ai chat. Gathers plan section 8, Tracker phase 2, the v3 change set items, the breakout-trend target, the opportunity/efficiency idea and the Trust metric under the ODDS.2027 name.
+- 2026-12-02: workstream A step 1 pre-registered (`docs/availability_layer_plan.md`, with Amendment 1) and run (`evaluation/availability_calibration_2026.py`); status line updated.

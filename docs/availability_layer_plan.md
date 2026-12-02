@@ -106,7 +106,44 @@ All written to `evaluation/results/availability_calibration_2026.json` with a re
 
 ## 11. Outcome
 
-_Not run yet._
+**Run 2026-12-02** on the live DB, read-only, after the week-12 load. Records: `evaluation/results/availability_calibration_2026.json` and `.md`, from `evaluation/availability_calibration_2026.py` (guards tested in `evaluation/availability_calibration_2026_test.py`). Measurement only; nothing was fitted or chosen.
+
+**Checks (section 8): all passed.**
+- **Runs and rows:** 16 runs and 7,700 player-run rows; 3,534 of the rows are `sun`, 978 of those presumed starters.
+- **As-of rule:** 62 snapshot uses, every one before its run's kickoff cutoff.
+- **Match rates:** ESPN and Yahoo each matched 99.5–100% of the population on every run, so no unmatched list was needed.
+- **Snap coverage:** complete in all 8 weeks.
+- **Stats guard:** 10 player-runs decided by it.
+- **Hashes:** all 16 injury files and 30 raw Yahoo responses match their stored SHA-256.
+- **Read-only and rerun:** the DB was unchanged, and a rerun was byte-identical, including under a different `PYTHONHASHSEED`.
+- **Yahoo (section 4):** the raw responses do hold player status, so week 5 `sun` through week 7 `sun` were parsed from `raw/league/`. The parser agrees with the stored statuses on every run that has both. Yahoo therefore covers 15 runs; week 5 `thu` had no league read.
+
+**History check (output 3): no train/serve gap that 2026 can detect.** These are `sun` runs, presumed starters, under section 8's own definitions:
+
+| Status | 2026 | 2022–2024 rate | Rate inside the 2026 interval? |
+|---|---|---|---|
+| Out | 22/22 | ≈100% | yes |
+| Questionable / DNP | 3/6 = 50% [19%, 81%] (too few) | 42% | yes |
+| Questionable / Limited | 3/18 = 17% [6%, 39%] | 25% | yes |
+| Questionable / Full | 1/6 = 17% [3%, 56%] (too few) | 9% | yes |
+
+Under this plan's definitions the same cells read 47/47, 5/10 = 50%, 9/25 = 36% and 0/8. The intervals are wide; that's the honest result.
+
+Not reproducible exactly: the script behind the history rates was never committed. The starter rule and "sat" are copied from `FeatureEngine` as of `312734a`, and the 7 tied team-weeks there are broken by player id. The full list is beside the table in the results.
+
+**Headlines, `sun` runs, presumed starters:**
+- **Out, all three sources:** nflverse Out, ESPN `OUT` and Yahoo `O` all sat (47/47 each).
+- **Questionable:** sat about 30% of the time from every source (nflverse 14/44, ESPN 12/42, Yahoo 12/42).
+- **No status:** ESPN `ACTIVE` sat 21/847 (2%) and Yahoo "none" 19/848 (2%). nflverse "no status" sat 53/671 (8%), because players on IR aren't on the injury report.
+- **Where ESPN and Yahoo differ from the nflverse report:** only on IR (35/35 sat), which the weekly roster also shows.
+
+**Other findings:**
+- **Thursday OUT isn't final.** At `thu` runs ESPN `OUT` sat 13/16 presumed starters and 79/88 players overall; at `sun` runs 162/162.
+- **Thursday-to-Sunday changes:** statuses changed between the two runs for 9–14% of players, depending on the source.
+- **Late downgrades (output 6):** 68 of 978 presumed starters sat without an Out or Doubtful from any source. 37 had a reserve-list or `NA` status somewhere, 12 were Questionable somewhere, 17 had no status anywhere and 2 had something else.
+- **Backup quarterbacks:** 11 of those 17 are quarterbacks, backups that the touch-share starter rule picked (the QB limitation in `CLAUDE.md`). Step 2 or 3 should deal with that in its own pre-registration; it isn't tuned here.
+
+**Confirmation set:** weeks 13–17 remain unread.
 
 ## Amendment 1 (2026-12-02, before any sit outcome was read)
 
