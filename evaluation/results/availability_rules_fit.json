@@ -1,0 +1,2925 @@
+{
+ "L": {
+  "carried": {
+   "E": 26.989765,
+   "n": 77,
+   "r": 0.946208,
+   "sat": 25
+  },
+  "direction": "r_late > r_carried (the hypothesis' direction)",
+  "fitted_on": "2026 sun runs weeks 5-11 (week 12 out), contributors Questionable on Sunday and in that week's thu population, override rows out",
+  "k": 10,
+  "late": {
+   "E": 8.606718,
+   "n": 19,
+   "r": 1.021137,
+   "sat": 9
+  },
+  "r_carried": 0.946208,
+  "r_late": 1.021137,
+  "unknown": {
+   "E": 1.254099,
+   "n": 3,
+   "note": "left out of L's fit and of Test C; these players get S unchanged (plan section 6)",
+   "sat": 0
+  }
+ },
+ "S": {
+  "fitted_on": [
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "full": {
+   "S_marg": {
+    "Doubtful | other": {
+     "n": 86,
+     "pooled": "report x role",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Doubtful",
+     "role": "other",
+     "sat": 86
+    },
+    "Doubtful | starter": {
+     "n": 81,
+     "pooled": "report x role",
+     "rate": 0.987654,
+     "raw_rate": 0.987654,
+     "report": "Doubtful",
+     "role": "starter",
+     "sat": 80
+    },
+    "Out | other": {
+     "n": 587,
+     "pooled": "report x role",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "other",
+     "sat": 587
+    },
+    "Out | starter": {
+     "n": 387,
+     "pooled": "report x role",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "starter",
+     "sat": 387
+    },
+    "Questionable | other": {
+     "n": 727,
+     "pooled": "report x role",
+     "rate": 0.434663,
+     "raw_rate": 0.434663,
+     "report": "Questionable",
+     "role": "other",
+     "sat": 316
+    },
+    "Questionable | starter": {
+     "n": 666,
+     "pooled": "report x role",
+     "rate": 0.25976,
+     "raw_rate": 0.25976,
+     "report": "Questionable",
+     "role": "starter",
+     "sat": 173
+    },
+    "none | other": {
+     "n": 18261,
+     "pooled": "report x role",
+     "rate": 0.21346,
+     "raw_rate": 0.21346,
+     "report": "none",
+     "role": "other",
+     "sat": 3898
+    },
+    "none | starter": {
+     "n": 9358,
+     "pooled": "report x role",
+     "rate": 0.022761,
+     "raw_rate": 0.022761,
+     "report": "none",
+     "role": "starter",
+     "sat": 213
+    }
+   },
+   "cells": {
+    "Doubtful | DNP | other": {
+     "n": 65,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Doubtful",
+     "role": "other",
+     "sat": 65
+    },
+    "Doubtful | DNP | starter": {
+     "n": 51,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Doubtful",
+     "role": "starter",
+     "sat": 51
+    },
+    "Doubtful | Full | other": {
+     "n": 1,
+     "pooled": "level 2 (whole report status)",
+     "practice": "Full",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Doubtful",
+     "role": "other",
+     "sat": 1
+    },
+    "Doubtful | Full | starter": {
+     "n": 8,
+     "pooled": "level 2 (whole report status)",
+     "practice": "Full",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Doubtful",
+     "role": "starter",
+     "sat": 8
+    },
+    "Doubtful | Limited | other": {
+     "n": 18,
+     "pooled": "level 1 (roles merged)",
+     "practice": "Limited",
+     "rate": 0.975,
+     "raw_rate": 1.0,
+     "report": "Doubtful",
+     "role": "other",
+     "sat": 18
+    },
+    "Doubtful | Limited | starter": {
+     "n": 22,
+     "pooled": "level 1 (roles merged)",
+     "practice": "Limited",
+     "rate": 0.975,
+     "raw_rate": 0.954545,
+     "report": "Doubtful",
+     "role": "starter",
+     "sat": 21
+    },
+    "Doubtful | none | other": {
+     "n": 2,
+     "pooled": "level 2 (whole report status)",
+     "practice": "none",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Doubtful",
+     "role": "other",
+     "sat": 2
+    },
+    "Doubtful | none | starter": {
+     "n": 0,
+     "pooled": "level 2 (whole report status)",
+     "practice": "none",
+     "rate": 0.99,
+     "raw_rate": null,
+     "report": "Doubtful",
+     "role": "starter",
+     "sat": 0
+    },
+    "Out | DNP | other": {
+     "n": 541,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "other",
+     "sat": 541
+    },
+    "Out | DNP | starter": {
+     "n": 356,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "starter",
+     "sat": 356
+    },
+    "Out | Full | other": {
+     "n": 5,
+     "pooled": "level 2 (whole report status)",
+     "practice": "Full",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "other",
+     "sat": 5
+    },
+    "Out | Full | starter": {
+     "n": 1,
+     "pooled": "level 2 (whole report status)",
+     "practice": "Full",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "starter",
+     "sat": 1
+    },
+    "Out | Limited | other": {
+     "n": 34,
+     "pooled": "cell",
+     "practice": "Limited",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "other",
+     "sat": 34
+    },
+    "Out | Limited | starter": {
+     "n": 29,
+     "pooled": "level 1 (roles merged)",
+     "practice": "Limited",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "starter",
+     "sat": 29
+    },
+    "Out | none | other": {
+     "n": 7,
+     "pooled": "level 2 (whole report status)",
+     "practice": "none",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "other",
+     "sat": 7
+    },
+    "Out | none | starter": {
+     "n": 1,
+     "pooled": "level 2 (whole report status)",
+     "practice": "none",
+     "rate": 0.99,
+     "raw_rate": 1.0,
+     "report": "Out",
+     "role": "starter",
+     "sat": 1
+    },
+    "Questionable | DNP | other": {
+     "n": 112,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.625,
+     "raw_rate": 0.625,
+     "report": "Questionable",
+     "role": "other",
+     "sat": 70
+    },
+    "Questionable | DNP | starter": {
+     "n": 122,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.418033,
+     "raw_rate": 0.418033,
+     "report": "Questionable",
+     "role": "starter",
+     "sat": 51
+    },
+    "Questionable | Full | other": {
+     "n": 130,
+     "pooled": "cell",
+     "practice": "Full",
+     "rate": 0.284615,
+     "raw_rate": 0.284615,
+     "report": "Questionable",
+     "role": "other",
+     "sat": 37
+    },
+    "Questionable | Full | starter": {
+     "n": 92,
+     "pooled": "cell",
+     "practice": "Full",
+     "rate": 0.097826,
+     "raw_rate": 0.097826,
+     "report": "Questionable",
+     "role": "starter",
+     "sat": 9
+    },
+    "Questionable | Limited | other": {
+     "n": 470,
+     "pooled": "cell",
+     "practice": "Limited",
+     "rate": 0.438298,
+     "raw_rate": 0.438298,
+     "report": "Questionable",
+     "role": "other",
+     "sat": 206
+    },
+    "Questionable | Limited | starter": {
+     "n": 441,
+     "pooled": "cell",
+     "practice": "Limited",
+     "rate": 0.251701,
+     "raw_rate": 0.251701,
+     "report": "Questionable",
+     "role": "starter",
+     "sat": 111
+    },
+    "Questionable | none | other": {
+     "n": 15,
+     "pooled": "level 2 (whole report status)",
+     "practice": "none",
+     "rate": 0.351041,
+     "raw_rate": 0.2,
+     "report": "Questionable",
+     "role": "other",
+     "sat": 3
+    },
+    "Questionable | none | starter": {
+     "n": 11,
+     "pooled": "level 2 (whole report status)",
+     "practice": "none",
+     "rate": 0.351041,
+     "raw_rate": 0.181818,
+     "report": "Questionable",
+     "role": "starter",
+     "sat": 2
+    },
+    "none | DNP | other": {
+     "n": 82,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.085366,
+     "raw_rate": 0.085366,
+     "report": "none",
+     "role": "other",
+     "sat": 7
+    },
+    "none | DNP | starter": {
+     "n": 130,
+     "pooled": "cell",
+     "practice": "DNP",
+     "rate": 0.023077,
+     "raw_rate": 0.023077,
+     "report": "none",
+     "role": "starter",
+     "sat": 3
+    },
+    "none | Full | other": {
+     "n": 1235,
+     "pooled": "cell",
+     "practice": "Full",
+     "rate": 0.123077,
+     "raw_rate": 0.123077,
+     "report": "none",
+     "role": "other",
+     "sat": 152
+    },
+    "none | Full | starter": {
+     "n": 1331,
+     "pooled": "cell",
+     "practice": "Full",
+     "rate": 0.01127,
+     "raw_rate": 0.01127,
+     "report": "none",
+     "role": "starter",
+     "sat": 15
+    },
+    "none | Limited | other": {
+     "n": 153,
+     "pooled": "cell",
+     "practice": "Limited",
+     "rate": 0.124183,
+     "raw_rate": 0.124183,
+     "report": "none",
+     "role": "other",
+     "sat": 19
+    },
+    "none | Limited | starter": {
+     "n": 296,
+     "pooled": "cell",
+     "practice": "Limited",
+     "rate": 0.01,
+     "raw_rate": 0.006757,
+     "report": "none",
+     "role": "starter",
+     "sat": 2
+    },
+    "none | none | other": {
+     "n": 16791,
+     "pooled": "cell",
+     "practice": "none",
+     "rate": 0.221547,
+     "raw_rate": 0.221547,
+     "report": "none",
+     "role": "other",
+     "sat": 3720
+    },
+    "none | none | starter": {
+     "n": 7601,
+     "pooled": "cell",
+     "practice": "none",
+     "rate": 0.025391,
+     "raw_rate": 0.025391,
+     "report": "none",
+     "role": "starter",
+     "sat": 193
+    }
+   },
+   "level2": {
+    "Doubtful": {
+     "n": 167,
+     "rate": 0.994012,
+     "sat": 166
+    },
+    "Out": {
+     "n": 974,
+     "rate": 1.0,
+     "sat": 974
+    },
+    "Questionable": {
+     "n": 1393,
+     "rate": 0.351041,
+     "sat": 489
+    },
+    "none": {
+     "n": 27619,
+     "rate": 0.148847,
+     "sat": 4111
+    }
+   },
+   "rows": 30153
+  },
+  "leave_one_season_out": {
+   "2022": {
+    "S_marg": {
+     "Doubtful | other": {
+      "n": 59,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 59
+     },
+     "Doubtful | starter": {
+      "n": 65,
+      "pooled": "report x role",
+      "rate": 0.984615,
+      "raw_rate": 0.984615,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 64
+     },
+     "Out | other": {
+      "n": 430,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 430
+     },
+     "Out | starter": {
+      "n": 279,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 279
+     },
+     "Questionable | other": {
+      "n": 526,
+      "pooled": "report x role",
+      "rate": 0.446768,
+      "raw_rate": 0.446768,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 235
+     },
+     "Questionable | starter": {
+      "n": 465,
+      "pooled": "report x role",
+      "rate": 0.277419,
+      "raw_rate": 0.277419,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 129
+     },
+     "none | other": {
+      "n": 13753,
+      "pooled": "report x role",
+      "rate": 0.212535,
+      "raw_rate": 0.212535,
+      "report": "none",
+      "role": "other",
+      "sat": 2923
+     },
+     "none | starter": {
+      "n": 7061,
+      "pooled": "report x role",
+      "rate": 0.022518,
+      "raw_rate": 0.022518,
+      "report": "none",
+      "role": "starter",
+      "sat": 159
+     }
+    },
+    "cells": {
+     "Doubtful | DNP | other": {
+      "n": 42,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 42
+     },
+     "Doubtful | DNP | starter": {
+      "n": 42,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 42
+     },
+     "Doubtful | Full | other": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 1
+     },
+     "Doubtful | Full | starter": {
+      "n": 8,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 8
+     },
+     "Doubtful | Limited | other": {
+      "n": 14,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 14
+     },
+     "Doubtful | Limited | starter": {
+      "n": 15,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 0.933333,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 14
+     },
+     "Doubtful | none | other": {
+      "n": 2,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 2
+     },
+     "Doubtful | none | starter": {
+      "n": 0,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": null,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 0
+     },
+     "Out | DNP | other": {
+      "n": 389,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 389
+     },
+     "Out | DNP | starter": {
+      "n": 258,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 258
+     },
+     "Out | Full | other": {
+      "n": 3,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 3
+     },
+     "Out | Full | starter": {
+      "n": 0,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": null,
+      "report": "Out",
+      "role": "starter",
+      "sat": 0
+     },
+     "Out | Limited | other": {
+      "n": 32,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 32
+     },
+     "Out | Limited | starter": {
+      "n": 20,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 20
+     },
+     "Out | none | other": {
+      "n": 6,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 6
+     },
+     "Out | none | starter": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 1
+     },
+     "Questionable | DNP | other": {
+      "n": 85,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.623529,
+      "raw_rate": 0.623529,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 53
+     },
+     "Questionable | DNP | starter": {
+      "n": 86,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.430233,
+      "raw_rate": 0.430233,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 37
+     },
+     "Questionable | Full | other": {
+      "n": 103,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.271845,
+      "raw_rate": 0.271845,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 28
+     },
+     "Questionable | Full | starter": {
+      "n": 71,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.084507,
+      "raw_rate": 0.084507,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 6
+     },
+     "Questionable | Limited | other": {
+      "n": 327,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.464832,
+      "raw_rate": 0.464832,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 152
+     },
+     "Questionable | Limited | starter": {
+      "n": 297,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.282828,
+      "raw_rate": 0.282828,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 84
+     },
+     "Questionable | none | other": {
+      "n": 11,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.367306,
+      "raw_rate": 0.181818,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 2
+     },
+     "Questionable | none | starter": {
+      "n": 11,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.367306,
+      "raw_rate": 0.181818,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 2
+     },
+     "none | DNP | other": {
+      "n": 61,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.065574,
+      "raw_rate": 0.065574,
+      "report": "none",
+      "role": "other",
+      "sat": 4
+     },
+     "none | DNP | starter": {
+      "n": 86,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.011628,
+      "raw_rate": 0.011628,
+      "report": "none",
+      "role": "starter",
+      "sat": 1
+     },
+     "none | Full | other": {
+      "n": 970,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.12268,
+      "raw_rate": 0.12268,
+      "report": "none",
+      "role": "other",
+      "sat": 119
+     },
+     "none | Full | starter": {
+      "n": 1041,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.012488,
+      "raw_rate": 0.012488,
+      "report": "none",
+      "role": "starter",
+      "sat": 13
+     },
+     "none | Limited | other": {
+      "n": 121,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.123967,
+      "raw_rate": 0.123967,
+      "report": "none",
+      "role": "other",
+      "sat": 15
+     },
+     "none | Limited | starter": {
+      "n": 219,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.01,
+      "raw_rate": 0.009132,
+      "report": "none",
+      "role": "starter",
+      "sat": 2
+     },
+     "none | none | other": {
+      "n": 12601,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.221014,
+      "raw_rate": 0.221014,
+      "report": "none",
+      "role": "other",
+      "sat": 2785
+     },
+     "none | none | starter": {
+      "n": 5715,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.025022,
+      "raw_rate": 0.025022,
+      "report": "none",
+      "role": "starter",
+      "sat": 143
+     }
+    },
+    "level2": {
+     "Doubtful": {
+      "n": 124,
+      "rate": 0.991935,
+      "sat": 123
+     },
+     "Out": {
+      "n": 709,
+      "rate": 1.0,
+      "sat": 709
+     },
+     "Questionable": {
+      "n": 991,
+      "rate": 0.367306,
+      "sat": 364
+     },
+     "none": {
+      "n": 20814,
+      "rate": 0.148073,
+      "sat": 3082
+     }
+    },
+    "rows": 22638
+   },
+   "2023": {
+    "S_marg": {
+     "Doubtful | other": {
+      "n": 67,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 67
+     },
+     "Doubtful | starter": {
+      "n": 62,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 62
+     },
+     "Out | other": {
+      "n": 454,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 454
+     },
+     "Out | starter": {
+      "n": 305,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 305
+     },
+     "Questionable | other": {
+      "n": 515,
+      "pooled": "report x role",
+      "rate": 0.448544,
+      "raw_rate": 0.448544,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 231
+     },
+     "Questionable | starter": {
+      "n": 484,
+      "pooled": "report x role",
+      "rate": 0.25,
+      "raw_rate": 0.25,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 121
+     },
+     "none | other": {
+      "n": 13764,
+      "pooled": "report x role",
+      "rate": 0.218033,
+      "raw_rate": 0.218033,
+      "report": "none",
+      "role": "other",
+      "sat": 3001
+     },
+     "none | starter": {
+      "n": 7008,
+      "pooled": "report x role",
+      "rate": 0.023116,
+      "raw_rate": 0.023116,
+      "report": "none",
+      "role": "starter",
+      "sat": 162
+     }
+    },
+    "cells": {
+     "Doubtful | DNP | other": {
+      "n": 52,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 52
+     },
+     "Doubtful | DNP | starter": {
+      "n": 39,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 39
+     },
+     "Doubtful | Full | other": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 1
+     },
+     "Doubtful | Full | starter": {
+      "n": 5,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 5
+     },
+     "Doubtful | Limited | other": {
+      "n": 13,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 13
+     },
+     "Doubtful | Limited | starter": {
+      "n": 18,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 18
+     },
+     "Doubtful | none | other": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 1
+     },
+     "Doubtful | none | starter": {
+      "n": 0,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": null,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 0
+     },
+     "Out | DNP | other": {
+      "n": 418,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 418
+     },
+     "Out | DNP | starter": {
+      "n": 277,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 277
+     },
+     "Out | Full | other": {
+      "n": 4,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 4
+     },
+     "Out | Full | starter": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 1
+     },
+     "Out | Limited | other": {
+      "n": 27,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 27
+     },
+     "Out | Limited | starter": {
+      "n": 26,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 26
+     },
+     "Out | none | other": {
+      "n": 5,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 5
+     },
+     "Out | none | starter": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 1
+     },
+     "Questionable | DNP | other": {
+      "n": 79,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.607595,
+      "raw_rate": 0.607595,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 48
+     },
+     "Questionable | DNP | starter": {
+      "n": 83,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.421687,
+      "raw_rate": 0.421687,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 35
+     },
+     "Questionable | Full | other": {
+      "n": 88,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.340909,
+      "raw_rate": 0.340909,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 30
+     },
+     "Questionable | Full | starter": {
+      "n": 60,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.1,
+      "raw_rate": 0.1,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 6
+     },
+     "Questionable | Limited | other": {
+      "n": 337,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.445104,
+      "raw_rate": 0.445104,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 150
+     },
+     "Questionable | Limited | starter": {
+      "n": 334,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.233533,
+      "raw_rate": 0.233533,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 78
+     },
+     "Questionable | none | other": {
+      "n": 11,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.352352,
+      "raw_rate": 0.272727,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 3
+     },
+     "Questionable | none | starter": {
+      "n": 7,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.352352,
+      "raw_rate": 0.285714,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 2
+     },
+     "none | DNP | other": {
+      "n": 44,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.113636,
+      "raw_rate": 0.113636,
+      "report": "none",
+      "role": "other",
+      "sat": 5
+     },
+     "none | DNP | starter": {
+      "n": 92,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.032609,
+      "raw_rate": 0.032609,
+      "report": "none",
+      "role": "starter",
+      "sat": 3
+     },
+     "none | Full | other": {
+      "n": 961,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.126951,
+      "raw_rate": 0.126951,
+      "report": "none",
+      "role": "other",
+      "sat": 122
+     },
+     "none | Full | starter": {
+      "n": 1022,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.01272,
+      "raw_rate": 0.01272,
+      "report": "none",
+      "role": "starter",
+      "sat": 13
+     },
+     "none | Limited | other": {
+      "n": 114,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.105263,
+      "raw_rate": 0.105263,
+      "report": "none",
+      "role": "other",
+      "sat": 12
+     },
+     "none | Limited | starter": {
+      "n": 218,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.01,
+      "raw_rate": 0.0,
+      "report": "none",
+      "role": "starter",
+      "sat": 0
+     },
+     "none | none | other": {
+      "n": 12645,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.226335,
+      "raw_rate": 0.226335,
+      "report": "none",
+      "role": "other",
+      "sat": 2862
+     },
+     "none | none | starter": {
+      "n": 5676,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.025722,
+      "raw_rate": 0.025722,
+      "report": "none",
+      "role": "starter",
+      "sat": 146
+     }
+    },
+    "level2": {
+     "Doubtful": {
+      "n": 129,
+      "rate": 1.0,
+      "sat": 129
+     },
+     "Out": {
+      "n": 759,
+      "rate": 1.0,
+      "sat": 759
+     },
+     "Questionable": {
+      "n": 999,
+      "rate": 0.352352,
+      "sat": 352
+     },
+     "none": {
+      "n": 20772,
+      "rate": 0.152272,
+      "sat": 3163
+     }
+    },
+    "rows": 22659
+   },
+   "2024": {
+    "S_marg": {
+     "Doubtful | other": {
+      "n": 57,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 57
+     },
+     "Doubtful | starter": {
+      "n": 48,
+      "pooled": "report x role",
+      "rate": 0.979167,
+      "raw_rate": 0.979167,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 47
+     },
+     "Out | other": {
+      "n": 467,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 467
+     },
+     "Out | starter": {
+      "n": 308,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 308
+     },
+     "Questionable | other": {
+      "n": 567,
+      "pooled": "report x role",
+      "rate": 0.416226,
+      "raw_rate": 0.416226,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 236
+     },
+     "Questionable | starter": {
+      "n": 509,
+      "pooled": "report x role",
+      "rate": 0.257367,
+      "raw_rate": 0.257367,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 131
+     },
+     "none | other": {
+      "n": 13654,
+      "pooled": "report x role",
+      "rate": 0.212831,
+      "raw_rate": 0.212831,
+      "report": "none",
+      "role": "other",
+      "sat": 2906
+     },
+     "none | starter": {
+      "n": 7005,
+      "pooled": "report x role",
+      "rate": 0.02227,
+      "raw_rate": 0.02227,
+      "report": "none",
+      "role": "starter",
+      "sat": 156
+     }
+    },
+    "cells": {
+     "Doubtful | DNP | other": {
+      "n": 43,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 43
+     },
+     "Doubtful | DNP | starter": {
+      "n": 31,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 31
+     },
+     "Doubtful | Full | other": {
+      "n": 0,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": null,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 0
+     },
+     "Doubtful | Full | starter": {
+      "n": 3,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 3
+     },
+     "Doubtful | Limited | other": {
+      "n": 12,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 12
+     },
+     "Doubtful | Limited | starter": {
+      "n": 14,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 0.928571,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 13
+     },
+     "Doubtful | none | other": {
+      "n": 2,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 2
+     },
+     "Doubtful | none | starter": {
+      "n": 0,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": null,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 0
+     },
+     "Out | DNP | other": {
+      "n": 431,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 431
+     },
+     "Out | DNP | starter": {
+      "n": 279,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 279
+     },
+     "Out | Full | other": {
+      "n": 3,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 3
+     },
+     "Out | Full | starter": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 1
+     },
+     "Out | Limited | other": {
+      "n": 29,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 29
+     },
+     "Out | Limited | starter": {
+      "n": 28,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 28
+     },
+     "Out | none | other": {
+      "n": 4,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 4
+     },
+     "Out | none | starter": {
+      "n": 0,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": null,
+      "report": "Out",
+      "role": "starter",
+      "sat": 0
+     },
+     "Questionable | DNP | other": {
+      "n": 79,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.620253,
+      "raw_rate": 0.620253,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 49
+     },
+     "Questionable | DNP | starter": {
+      "n": 91,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.395604,
+      "raw_rate": 0.395604,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 36
+     },
+     "Questionable | Full | other": {
+      "n": 97,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.268041,
+      "raw_rate": 0.268041,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 26
+     },
+     "Questionable | Full | starter": {
+      "n": 69,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.101449,
+      "raw_rate": 0.101449,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 7
+     },
+     "Questionable | Limited | other": {
+      "n": 378,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.420635,
+      "raw_rate": 0.420635,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 159
+     },
+     "Questionable | Limited | starter": {
+      "n": 341,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.255132,
+      "raw_rate": 0.255132,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 87
+     },
+     "Questionable | none | other": {
+      "n": 13,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.341078,
+      "raw_rate": 0.153846,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 2
+     },
+     "Questionable | none | starter": {
+      "n": 8,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.341078,
+      "raw_rate": 0.125,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 1
+     },
+     "none | DNP | other": {
+      "n": 71,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.084507,
+      "raw_rate": 0.084507,
+      "report": "none",
+      "role": "other",
+      "sat": 6
+     },
+     "none | DNP | starter": {
+      "n": 114,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.026316,
+      "raw_rate": 0.026316,
+      "report": "none",
+      "role": "starter",
+      "sat": 3
+     },
+     "none | Full | other": {
+      "n": 889,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.128234,
+      "raw_rate": 0.128234,
+      "report": "none",
+      "role": "other",
+      "sat": 114
+     },
+     "none | Full | starter": {
+      "n": 976,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.012295,
+      "raw_rate": 0.012295,
+      "report": "none",
+      "role": "starter",
+      "sat": 12
+     },
+     "none | Limited | other": {
+      "n": 109,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.137615,
+      "raw_rate": 0.137615,
+      "report": "none",
+      "role": "other",
+      "sat": 15
+     },
+     "none | Limited | starter": {
+      "n": 205,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.01,
+      "raw_rate": 0.009756,
+      "report": "none",
+      "role": "starter",
+      "sat": 2
+     },
+     "none | none | other": {
+      "n": 12585,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.220183,
+      "raw_rate": 0.220183,
+      "report": "none",
+      "role": "other",
+      "sat": 2771
+     },
+     "none | none | starter": {
+      "n": 5710,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.024343,
+      "raw_rate": 0.024343,
+      "report": "none",
+      "role": "starter",
+      "sat": 139
+     }
+    },
+    "level2": {
+     "Doubtful": {
+      "n": 105,
+      "rate": 0.990476,
+      "sat": 104
+     },
+     "Out": {
+      "n": 775,
+      "rate": 1.0,
+      "sat": 775
+     },
+     "Questionable": {
+      "n": 1076,
+      "rate": 0.341078,
+      "sat": 367
+     },
+     "none": {
+      "n": 20659,
+      "rate": 0.148216,
+      "sat": 3062
+     }
+    },
+    "rows": 22615
+   },
+   "2025": {
+    "S_marg": {
+     "Doubtful | other": {
+      "n": 75,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 75
+     },
+     "Doubtful | starter": {
+      "n": 68,
+      "pooled": "report x role",
+      "rate": 0.985294,
+      "raw_rate": 0.985294,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 67
+     },
+     "Out | other": {
+      "n": 410,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 410
+     },
+     "Out | starter": {
+      "n": 269,
+      "pooled": "report x role",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 269
+     },
+     "Questionable | other": {
+      "n": 573,
+      "pooled": "report x role",
+      "rate": 0.429319,
+      "raw_rate": 0.429319,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 246
+     },
+     "Questionable | starter": {
+      "n": 540,
+      "pooled": "report x role",
+      "rate": 0.255556,
+      "raw_rate": 0.255556,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 138
+     },
+     "none | other": {
+      "n": 13612,
+      "pooled": "report x role",
+      "rate": 0.210403,
+      "raw_rate": 0.210403,
+      "report": "none",
+      "role": "other",
+      "sat": 2864
+     },
+     "none | starter": {
+      "n": 7000,
+      "pooled": "report x role",
+      "rate": 0.023143,
+      "raw_rate": 0.023143,
+      "report": "none",
+      "role": "starter",
+      "sat": 162
+     }
+    },
+    "cells": {
+     "Doubtful | DNP | other": {
+      "n": 58,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 58
+     },
+     "Doubtful | DNP | starter": {
+      "n": 41,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 41
+     },
+     "Doubtful | Full | other": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 1
+     },
+     "Doubtful | Full | starter": {
+      "n": 8,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 8
+     },
+     "Doubtful | Limited | other": {
+      "n": 15,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.970588,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 15
+     },
+     "Doubtful | Limited | starter": {
+      "n": 19,
+      "pooled": "level 1 (roles merged)",
+      "practice": "Limited",
+      "rate": 0.970588,
+      "raw_rate": 0.947368,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 18
+     },
+     "Doubtful | none | other": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Doubtful",
+      "role": "other",
+      "sat": 1
+     },
+     "Doubtful | none | starter": {
+      "n": 0,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": null,
+      "report": "Doubtful",
+      "role": "starter",
+      "sat": 0
+     },
+     "Out | DNP | other": {
+      "n": 385,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 385
+     },
+     "Out | DNP | starter": {
+      "n": 254,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 254
+     },
+     "Out | Full | other": {
+      "n": 5,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 5
+     },
+     "Out | Full | starter": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Full",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 1
+     },
+     "Out | Limited | other": {
+      "n": 14,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 14
+     },
+     "Out | Limited | starter": {
+      "n": 13,
+      "pooled": "level 2 (whole report status)",
+      "practice": "Limited",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 13
+     },
+     "Out | none | other": {
+      "n": 6,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "other",
+      "sat": 6
+     },
+     "Out | none | starter": {
+      "n": 1,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.99,
+      "raw_rate": 1.0,
+      "report": "Out",
+      "role": "starter",
+      "sat": 1
+     },
+     "Questionable | DNP | other": {
+      "n": 93,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.645161,
+      "raw_rate": 0.645161,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 60
+     },
+     "Questionable | DNP | starter": {
+      "n": 106,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.424528,
+      "raw_rate": 0.424528,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 45
+     },
+     "Questionable | Full | other": {
+      "n": 102,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.264706,
+      "raw_rate": 0.264706,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 27
+     },
+     "Questionable | Full | starter": {
+      "n": 76,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.105263,
+      "raw_rate": 0.105263,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 8
+     },
+     "Questionable | Limited | other": {
+      "n": 368,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.42663,
+      "raw_rate": 0.42663,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 157
+     },
+     "Questionable | Limited | starter": {
+      "n": 351,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.239316,
+      "raw_rate": 0.239316,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 84
+     },
+     "Questionable | none | other": {
+      "n": 10,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.345013,
+      "raw_rate": 0.2,
+      "report": "Questionable",
+      "role": "other",
+      "sat": 2
+     },
+     "Questionable | none | starter": {
+      "n": 7,
+      "pooled": "level 2 (whole report status)",
+      "practice": "none",
+      "rate": 0.345013,
+      "raw_rate": 0.142857,
+      "report": "Questionable",
+      "role": "starter",
+      "sat": 1
+     },
+     "none | DNP | other": {
+      "n": 70,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.085714,
+      "raw_rate": 0.085714,
+      "report": "none",
+      "role": "other",
+      "sat": 6
+     },
+     "none | DNP | starter": {
+      "n": 98,
+      "pooled": "cell",
+      "practice": "DNP",
+      "rate": 0.020408,
+      "raw_rate": 0.020408,
+      "report": "none",
+      "role": "starter",
+      "sat": 2
+     },
+     "none | Full | other": {
+      "n": 885,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.114124,
+      "raw_rate": 0.114124,
+      "report": "none",
+      "role": "other",
+      "sat": 101
+     },
+     "none | Full | starter": {
+      "n": 954,
+      "pooled": "cell",
+      "practice": "Full",
+      "rate": 0.01,
+      "raw_rate": 0.007338,
+      "report": "none",
+      "role": "starter",
+      "sat": 7
+     },
+     "none | Limited | other": {
+      "n": 115,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.130435,
+      "raw_rate": 0.130435,
+      "report": "none",
+      "role": "other",
+      "sat": 15
+     },
+     "none | Limited | starter": {
+      "n": 246,
+      "pooled": "cell",
+      "practice": "Limited",
+      "rate": 0.01,
+      "raw_rate": 0.00813,
+      "report": "none",
+      "role": "starter",
+      "sat": 2
+     },
+     "none | none | other": {
+      "n": 12542,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.218625,
+      "raw_rate": 0.218625,
+      "report": "none",
+      "role": "other",
+      "sat": 2742
+     },
+     "none | none | starter": {
+      "n": 5702,
+      "pooled": "cell",
+      "practice": "none",
+      "rate": 0.026482,
+      "raw_rate": 0.026482,
+      "report": "none",
+      "role": "starter",
+      "sat": 151
+     }
+    },
+    "level2": {
+     "Doubtful": {
+      "n": 143,
+      "rate": 0.993007,
+      "sat": 142
+     },
+     "Out": {
+      "n": 679,
+      "rate": 1.0,
+      "sat": 679
+     },
+     "Questionable": {
+      "n": 1113,
+      "rate": 0.345013,
+      "sat": 384
+     },
+     "none": {
+      "n": 20612,
+      "rate": 0.146808,
+      "sat": 3026
+     }
+    },
+    "rows": 22547
+   }
+  }
+ },
+ "T": {
+  "cells": {
+   "Doubtful | DNP | other": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 6,
+    "practice": "DNP",
+    "raw_rate": 1.0,
+    "role": "other",
+    "sat": 6
+   },
+   "Doubtful | DNP | starter": {
+    "B_T": 0.99,
+    "T": 0.952,
+    "T_minus_B_T": -0.038,
+    "listed": "Doubtful",
+    "n": 5,
+    "practice": "DNP",
+    "raw_rate": 0.8,
+    "role": "starter",
+    "sat": 4
+   },
+   "Doubtful | Full | other": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 0,
+    "practice": "Full",
+    "raw_rate": null,
+    "role": "other",
+    "sat": 0
+   },
+   "Doubtful | Full | starter": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 0,
+    "practice": "Full",
+    "raw_rate": null,
+    "role": "starter",
+    "sat": 0
+   },
+   "Doubtful | Limited | other": {
+    "B_T": 0.975,
+    "T": 0.975,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 0,
+    "practice": "Limited",
+    "raw_rate": null,
+    "role": "other",
+    "sat": 0
+   },
+   "Doubtful | Limited | starter": {
+    "B_T": 0.975,
+    "T": 0.975,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 0,
+    "practice": "Limited",
+    "raw_rate": null,
+    "role": "starter",
+    "sat": 0
+   },
+   "Doubtful | none | other": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 0,
+    "practice": "none",
+    "raw_rate": null,
+    "role": "other",
+    "sat": 0
+   },
+   "Doubtful | none | starter": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 0,
+    "practice": "none",
+    "raw_rate": null,
+    "role": "starter",
+    "sat": 0
+   },
+   "Doubtful | not_captured | other": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 2,
+    "practice": "not_captured",
+    "raw_rate": 1.0,
+    "role": "other",
+    "sat": 2
+   },
+   "Doubtful | not_captured | starter": {
+    "B_T": 0.987654,
+    "T": 0.987654,
+    "T_minus_B_T": 0.0,
+    "listed": "Doubtful",
+    "n": 0,
+    "practice": "not_captured",
+    "raw_rate": null,
+    "role": "starter",
+    "sat": 0
+   },
+   "Out | DNP | other": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Out",
+    "n": 8,
+    "practice": "DNP",
+    "raw_rate": 1.0,
+    "role": "other",
+    "sat": 8
+   },
+   "Out | DNP | starter": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Out",
+    "n": 6,
+    "practice": "DNP",
+    "raw_rate": 1.0,
+    "role": "starter",
+    "sat": 6
+   },
+   "Out | Full | other": {
+    "B_T": 0.99,
+    "T": 0.86087,
+    "T_minus_B_T": -0.12913,
+    "listed": "Out",
+    "n": 3,
+    "practice": "Full",
+    "raw_rate": 0.0,
+    "role": "other",
+    "sat": 0
+   },
+   "Out | Full | starter": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Out",
+    "n": 0,
+    "practice": "Full",
+    "raw_rate": null,
+    "role": "starter",
+    "sat": 0
+   },
+   "Out | Limited | other": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Out",
+    "n": 0,
+    "practice": "Limited",
+    "raw_rate": null,
+    "role": "other",
+    "sat": 0
+   },
+   "Out | Limited | starter": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Out",
+    "n": 0,
+    "practice": "Limited",
+    "raw_rate": null,
+    "role": "starter",
+    "sat": 0
+   },
+   "Out | none | other": {
+    "B_T": 0.99,
+    "T": 0.958621,
+    "T_minus_B_T": -0.031379,
+    "listed": "Out",
+    "n": 9,
+    "practice": "none",
+    "raw_rate": 0.888889,
+    "role": "other",
+    "sat": 8
+   },
+   "Out | none | starter": {
+    "B_T": 0.99,
+    "T": 0.942857,
+    "T_minus_B_T": -0.047143,
+    "listed": "Out",
+    "n": 1,
+    "practice": "none",
+    "raw_rate": 0.0,
+    "role": "starter",
+    "sat": 0
+   },
+   "Out | not_captured | other": {
+    "B_T": 0.99,
+    "T": 0.99,
+    "T_minus_B_T": 0.0,
+    "listed": "Out",
+    "n": 0,
+    "practice": "not_captured",
+    "raw_rate": null,
+    "role": "other",
+    "sat": 0
+   },
+   "Out | not_captured | starter": {
+    "B_T": 0.99,
+    "T": 0.95,
+    "T_minus_B_T": -0.04,
+    "listed": "Out",
+    "n": 4,
+    "practice": "not_captured",
+    "raw_rate": 0.75,
+    "role": "starter",
+    "sat": 3
+   },
+   "Questionable | DNP | other": {
+    "B_T": 0.625,
+    "T": 0.660256,
+    "T_minus_B_T": 0.035256,
+    "listed": "Questionable",
+    "n": 58,
+    "practice": "DNP",
+    "raw_rate": 0.672414,
+    "role": "other",
+    "sat": 39
+   },
+   "Questionable | DNP | starter": {
+    "B_T": 0.418033,
+    "T": 0.498091,
+    "T_minus_B_T": 0.080058,
+    "listed": "Questionable",
+    "n": 53,
+    "practice": "DNP",
+    "raw_rate": 0.528302,
+    "role": "starter",
+    "sat": 28
+   },
+   "Questionable | Full | other": {
+    "B_T": 0.284615,
+    "T": 0.29097,
+    "T_minus_B_T": 0.006355,
+    "listed": "Questionable",
+    "n": 3,
+    "practice": "Full",
+    "raw_rate": 0.333333,
+    "role": "other",
+    "sat": 1
+   },
+   "Questionable | Full | starter": {
+    "B_T": 0.097826,
+    "T": 0.085066,
+    "T_minus_B_T": -0.01276,
+    "listed": "Questionable",
+    "n": 3,
+    "practice": "Full",
+    "raw_rate": 0.0,
+    "role": "starter",
+    "sat": 0
+   },
+   "Questionable | Limited | other": {
+    "B_T": 0.438298,
+    "T": 0.334288,
+    "T_minus_B_T": -0.10401,
+    "listed": "Questionable",
+    "n": 84,
+    "practice": "Limited",
+    "raw_rate": 0.309524,
+    "role": "other",
+    "sat": 26
+   },
+   "Questionable | Limited | starter": {
+    "B_T": 0.251701,
+    "T": 0.09027,
+    "T_minus_B_T": -0.161431,
+    "listed": "Questionable",
+    "n": 69,
+    "practice": "Limited",
+    "raw_rate": 0.043478,
+    "role": "starter",
+    "sat": 3
+   },
+   "Questionable | none | other": {
+    "B_T": 0.351041,
+    "T": 0.351041,
+    "T_minus_B_T": 0.0,
+    "listed": "Questionable",
+    "n": 0,
+    "practice": "none",
+    "raw_rate": null,
+    "role": "other",
+    "sat": 0
+   },
+   "Questionable | none | starter": {
+    "B_T": 0.351041,
+    "T": 0.351041,
+    "T_minus_B_T": 0.0,
+    "listed": "Questionable",
+    "n": 0,
+    "practice": "none",
+    "raw_rate": null,
+    "role": "starter",
+    "sat": 0
+   },
+   "Questionable | not_captured | other": {
+    "B_T": 0.434663,
+    "T": 0.482835,
+    "T_minus_B_T": 0.048172,
+    "listed": "Questionable",
+    "n": 27,
+    "practice": "not_captured",
+    "raw_rate": 0.518519,
+    "role": "other",
+    "sat": 14
+   },
+   "Questionable | not_captured | starter": {
+    "B_T": 0.25976,
+    "T": 0.348434,
+    "T_minus_B_T": 0.088674,
+    "listed": "Questionable",
+    "n": 15,
+    "practice": "not_captured",
+    "raw_rate": 0.466667,
+    "role": "starter",
+    "sat": 7
+   },
+   "none | DNP | other": {
+    "B_T": 0.085366,
+    "T": 0.104128,
+    "T_minus_B_T": 0.018762,
+    "listed": "none",
+    "n": 6,
+    "practice": "DNP",
+    "raw_rate": 0.166667,
+    "role": "other",
+    "sat": 1
+   },
+   "none | DNP | starter": {
+    "B_T": 0.023077,
+    "T": 0.044289,
+    "T_minus_B_T": 0.021212,
+    "listed": "none",
+    "n": 13,
+    "practice": "DNP",
+    "raw_rate": 0.076923,
+    "role": "starter",
+    "sat": 1
+   },
+   "none | Full | other": {
+    "B_T": 0.123077,
+    "T": 0.146305,
+    "T_minus_B_T": 0.023228,
+    "listed": "none",
+    "n": 31,
+    "practice": "Full",
+    "raw_rate": 0.16129,
+    "role": "other",
+    "sat": 5
+   },
+   "none | Full | starter": {
+    "B_T": 0.01127,
+    "T": 0.041888,
+    "T_minus_B_T": 0.030618,
+    "listed": "none",
+    "n": 57,
+    "practice": "Full",
+    "raw_rate": 0.052632,
+    "role": "starter",
+    "sat": 3
+   },
+   "none | Limited | other": {
+    "B_T": 0.124183,
+    "T": 0.165889,
+    "T_minus_B_T": 0.041706,
+    "listed": "none",
+    "n": 1,
+    "practice": "Limited",
+    "raw_rate": 1.0,
+    "role": "other",
+    "sat": 1
+   },
+   "none | Limited | starter": {
+    "B_T": 0.01,
+    "T": 0.01,
+    "T_minus_B_T": 0.0,
+    "listed": "none",
+    "n": 12,
+    "practice": "Limited",
+    "raw_rate": 0.0,
+    "role": "starter",
+    "sat": 0
+   },
+   "none | none | other": {
+    "B_T": 0.221547,
+    "T": 0.184675,
+    "T_minus_B_T": -0.036872,
+    "listed": "none",
+    "n": 1022,
+    "practice": "none",
+    "raw_rate": 0.183953,
+    "role": "other",
+    "sat": 188
+   },
+   "none | none | starter": {
+    "B_T": 0.025391,
+    "T": 0.017256,
+    "T_minus_B_T": -0.008135,
+    "listed": "none",
+    "n": 531,
+    "practice": "none",
+    "raw_rate": 0.016949,
+    "role": "starter",
+    "sat": 9
+   },
+   "none | not_captured | other": {
+    "B_T": 0.21346,
+    "T": 0.159392,
+    "T_minus_B_T": -0.054068,
+    "listed": "none",
+    "n": 195,
+    "practice": "not_captured",
+    "raw_rate": 0.153846,
+    "role": "other",
+    "sat": 30
+   },
+   "none | not_captured | starter": {
+    "B_T": 0.022761,
+    "T": 0.040409,
+    "T_minus_B_T": 0.017648,
+    "listed": "none",
+    "n": 115,
+    "practice": "not_captured",
+    "raw_rate": 0.043478,
+    "role": "starter",
+    "sat": 5
+   }
+  },
+  "fitted_on": "2026 thu runs weeks 5-11 (week 12 out), contributors whose game is after the run's own day, override rows out",
+  "k": 20,
+  "rows": 2339
+ },
+ "checks": {
+  "as_of": {
+   "rule": "every snapshot a 2026 row used was taken before its run's kickoff cutoff",
+   "snapshot_uses": 75,
+   "violations": 0
+  },
+  "codes_in_no_list": {
+   "espn": {},
+   "weekly_roster": {},
+   "yahoo": {}
+  },
+  "db_opened": "read-only (?mode=ro)",
+  "history": {
+   "contributor_rows_by_season": {
+    "2022": 7853,
+    "2023": 7862,
+    "2024": 7870,
+    "2025": 7977
+   },
+   "gap_2021_snaps": {
+    "could_be_affected": 91,
+    "population_2022_weeks_1_3": 2506,
+    "rule": "2021 games: 'played for the team' = a stats row (Amendment 2); 'could_be_affected' = not a contributor on the data we have but ACT on that team's 2021 weekly roster in a window game with no stats row"
+   },
+   "override_rows_left_out": 1409,
+   "rows_in_S_fit": 30153
+  },
+  "rows_2026": {
+   "L_rows": 99,
+   "T_fit": 2339,
+   "all": 7700,
+   "contributors": 5919
+  },
+  "runs": [
+   {
+    "contributors": 403,
+    "injury_teams_with_rows": 21,
+    "notes": [
+     "no_game_watch_list missing: 41 bye players rebuilt from nfl_games",
+     "off_roster_watch_list missing: 76 off-roster players rebuilt from roster_weekly_2026.csv rows before week 5"
+    ],
+    "population": 519,
+    "roster_row_from": "roster_weekly_2026.csv, newest row before the week",
+    "run_id": "2026w05-thu-20261008T140007Z",
+    "slot": "thu",
+    "starters": 150,
+    "week": 5
+   },
+   {
+    "contributors": 347,
+    "injury_teams_with_rows": 30,
+    "notes": [
+     "off_roster_watch_list missing: 76 off-roster players rebuilt from roster_weekly_2026.csv rows before week 5"
+    ],
+    "population": 447,
+    "roster_row_from": "roster_weekly_2026.csv, newest row before the week",
+    "run_id": "2026w05-sun-20261011T140005Z",
+    "slot": "sun",
+    "starters": 130,
+    "week": 5
+   },
+   {
+    "contributors": 390,
+    "injury_teams_with_rows": 25,
+    "notes": [
+     "off_roster_watch_list missing: 78 off-roster players rebuilt from roster_weekly_2026.csv rows before week 6"
+    ],
+    "population": 501,
+    "roster_row_from": "roster_weekly_2026.csv, newest row before the week",
+    "run_id": "2026w06-thu-20261015T140007Z",
+    "slot": "thu",
+    "starters": 140,
+    "week": 6
+   },
+   {
+    "contributors": 337,
+    "injury_teams_with_rows": 28,
+    "notes": [],
+    "population": 430,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w06-sun-20261018T140004Z",
+    "slot": "sun",
+    "starters": 120,
+    "week": 6
+   },
+   {
+    "contributors": 384,
+    "injury_teams_with_rows": 26,
+    "notes": [],
+    "population": 497,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w07-thu-20261022T140006Z",
+    "slot": "thu",
+    "starters": 140,
+    "week": 7
+   },
+   {
+    "contributors": 324,
+    "injury_teams_with_rows": 28,
+    "notes": [],
+    "population": 422,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w07-sun-20261025T140005Z",
+    "slot": "sun",
+    "starters": 120,
+    "week": 7
+   },
+   {
+    "contributors": 391,
+    "injury_teams_with_rows": 24,
+    "notes": [],
+    "population": 493,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w08-thu-20261029T140005Z",
+    "slot": "thu",
+    "starters": 140,
+    "week": 8
+   },
+   {
+    "contributors": 360,
+    "injury_teams_with_rows": 28,
+    "notes": [],
+    "population": 455,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w08-sun-20261101T150005Z",
+    "slot": "sun",
+    "starters": 130,
+    "week": 8
+   },
+   {
+    "contributors": 416,
+    "injury_teams_with_rows": 26,
+    "notes": [],
+    "population": 547,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w09-thu-20261105T150006Z",
+    "slot": "thu",
+    "starters": 150,
+    "week": 9
+   },
+   {
+    "contributors": 362,
+    "injury_teams_with_rows": 30,
+    "notes": [],
+    "population": 478,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w09-sun-20261108T152916Z",
+    "slot": "sun",
+    "starters": 130,
+    "week": 9
+   },
+   {
+    "contributors": 386,
+    "injury_teams_with_rows": 24,
+    "notes": [],
+    "population": 507,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w10-thu-20261112T150005Z",
+    "slot": "thu",
+    "starters": 139,
+    "week": 10
+   },
+   {
+    "contributors": 329,
+    "injury_teams_with_rows": 28,
+    "notes": [],
+    "population": 433,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w10-sun-20261115T150004Z",
+    "slot": "sun",
+    "starters": 119,
+    "week": 10
+   },
+   {
+    "contributors": 376,
+    "injury_teams_with_rows": 24,
+    "notes": [],
+    "population": 494,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w11-thu-20261119T150004Z",
+    "slot": "thu",
+    "starters": 129,
+    "week": 11
+   },
+   {
+    "contributors": 343,
+    "injury_teams_with_rows": 26,
+    "notes": [],
+    "population": 450,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w11-sun-20261122T150004Z",
+    "slot": "sun",
+    "starters": 119,
+    "week": 11
+   },
+   {
+    "contributors": 461,
+    "injury_teams_with_rows": 10,
+    "notes": [],
+    "population": 608,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w12-thu-20261125T204357Z",
+    "slot": "thu",
+    "starters": 160,
+    "week": 12
+   },
+   {
+    "contributors": 310,
+    "injury_teams_with_rows": 32,
+    "notes": [],
+    "population": 419,
+    "roster_row_from": "pinned file, run's own week",
+    "run_id": "2026w12-sun-20261129T150004Z",
+    "slot": "sun",
+    "starters": 110,
+    "week": 12
+   }
+  ],
+  "yahoo_raw_checks": {
+   "raw_vs_db_mismatches": 0,
+   "responses": 30,
+   "sha256_ok": 30
+  }
+ },
+ "constants": {
+  "clip": [
+   0.01,
+   0.99
+  ],
+  "espn_severity": {
+   "ACTIVE": "none",
+   "DAY_TO_DAY": "Questionable",
+   "DOUBTFUL": "Doubtful",
+   "OUT": "Out",
+   "QUESTIONABLE": "Questionable"
+  },
+  "k_L": 10,
+  "k_T": 20,
+  "override_espn": [
+   "INJURY_RESERVE",
+   "SUSPENSION"
+  ],
+  "override_p": 0.99,
+  "override_weekly_roster": [
+   "CUT",
+   "E01",
+   "E14",
+   "EXE",
+   "PUP",
+   "RES",
+   "RET",
+   "RLS",
+   "TR*"
+  ],
+  "override_yahoo": [
+   "CEL",
+   "EX",
+   "IR",
+   "IR-R",
+   "NA",
+   "NFI-R",
+   "PUP-R",
+   "SUSP"
+  ],
+  "pool_min": 30,
+  "starters_per_position": {
+   "QB": 1,
+   "RB": 1,
+   "TE": 1,
+   "WR": 2
+  },
+  "yahoo_severity": {
+   "": "none",
+   "D": "Doubtful",
+   "O": "Out",
+   "Q": "Questionable"
+  }
+ },
+ "override_check": {
+  "2026_sun_contributors": {
+   "by_reason": {
+    "ESPN INJURY_RESERVE": 144,
+    "Yahoo IR": 144,
+    "Yahoo NA": 81,
+    "weekly roster RES": 131
+   },
+   "ci95": [
+    0.9753,
+    0.9992
+   ],
+   "n": 225,
+   "rate": 0.9956,
+   "sat": 224
+  },
+  "2026_thu_contributors": {
+   "by_reason": {
+    "ESPN INJURY_RESERVE": 147,
+    "Yahoo IR": 127,
+    "Yahoo NA": 112,
+    "weekly roster RES": 141
+   },
+   "ci95": [
+    0.8752,
+    0.9435
+   ],
+   "n": 260,
+   "rate": 0.9154,
+   "sat": 238
+  },
+  "history_contributors": {
+   "by_reason": {
+    "weekly roster CUT": 191,
+    "weekly roster EXE": 7,
+    "weekly roster RES": 1200,
+    "weekly roster RET": 9,
+    "weekly roster TRC": 1,
+    "weekly roster TRD": 1
+   },
+   "ci95": [
+    0.9973,
+    1.0
+   ],
+   "n": 1409,
+   "rate": 1.0,
+   "sat": 1409
+  }
+ },
+ "plan": "docs/availability_layer_step2_plan.md (pre-registered 2026-12-02, Amendments 1 and 2)",
+ "readings_recorded": [
+  "Presumed starter v2 ranks every contributor, override rows included (plan: 'only contributors are eligible'); override rows are then left out of the fits.",
+  "A team's last 3 games and a QB's last 3 games for the team are regular-season games, as in step 1.",
+  "RB/WR/TE trailing touch share is FeatureEngine._trailing_touch_share (3 prior games, any team), as in step 1; a player without one is not ranked and has the role 'other'.",
+  "T's listed status is the worst of the captured sources; reserve-level statuses are override rows.",
+  "Clipping to [0.01, 0.99] is applied to every S, S_marg, B_T and T value; L's multiplier is applied to the clipped S and clipped again (S+L).",
+  "A Yahoo or ESPN code in no list counts as none (Amendment 2); any seen are listed under checks.codes_in_no_list."
+ ]
+}

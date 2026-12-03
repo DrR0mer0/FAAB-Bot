@@ -50,7 +50,7 @@ Ordered roughly by dependency. Each one names its source and its status.
 - **Also:** fix the long-gone presumed starter in the same work.
 - **Baseline:** the v3 final model. Pre-registered group test, precision@10 per position plus the label-mechanism check.
 - **Feeds ODDS.2027** as a feature, and Trust (F) as the contingency input.
-- **Status:** step 1 done 2026-12-02: the calibration of every live pre-game status against who sat, 2026 weeks 5–12, pre-registered in `docs/availability_layer_plan.md` (results: `evaluation/results/availability_calibration_2026.md`; headlines in that plan's section 11). Found no detectable train/serve gap for Questionable at this sample size, and saw that the touch-share starter rule picks backup QBs. Next: step 2's pre-registration (the combining rule, with the historical mapping fitted on past seasons only); weeks 13–17 are held back to check it once. Work DB `faab_history_v3_work.db` is kept for it.
+- **Status:** step 1 done 2026-12-02: the calibration of every live pre-game status against who sat, 2026 weeks 5–12, pre-registered in `docs/availability_layer_plan.md` (results: `evaluation/results/availability_calibration_2026.md`). Step 2 fitted 2026-12-02, before the week-13 load: sit probabilities for `thu` and `sun` runs (Sunday rule S on 2022–2025, Thursday rule T and late-addition multipliers L on 2026 weeks 5–11, presumed-starter rule v2 with a pass-attempt rule for QBs, and a reserve override), pre-registered in `docs/availability_layer_step2_plan.md` (Amendments 1 and 2; fit: `evaluation/results/availability_rules_fit.md`, headlines in that plan's Fit section). The fit is frozen; weeks 13–17 are read once, by its `--confirmation` run after week 17, which decides T against B_T and S+L against S. Next: that run, then step 3's pre-registration (expected share as a feature). Work DB `faab_history_v3_work.db` is kept for it.
 
 ### B. Walk-forward backtest infrastructure
 
@@ -153,3 +153,4 @@ Ordered roughly by dependency. Each one names its source and its status.
 
 - 2026-11-30: created from a claude.ai chat. Gathers plan section 8, Tracker phase 2, the v3 change set items, the breakout-trend target, the opportunity/efficiency idea and the Trust metric under the ODDS.2027 name.
 - 2026-12-02: workstream A step 1 pre-registered (`docs/availability_layer_plan.md`, with Amendment 1) and run (`evaluation/availability_calibration_2026.py`); status line updated.
+- 2026-12-02: workstream A step 2 pre-registered (`docs/availability_layer_step2_plan.md`, with Amendments 1 and 2) and fitted (`evaluation/availability_rules_2026.py`, `evaluation/results/availability_rules_fit.json`); status line updated.

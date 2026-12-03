@@ -207,7 +207,56 @@ Claude Code's re-check found one data gap and one open reading:
 
 ## Fit
 
-_Not fitted yet._
+**Fitted 2026-12-02,** before the week-13 load, on the live DB opened read-only (loaded through week 12). Code: `evaluation/availability_rules_2026.py`, with its tests in `evaluation/availability_rules_2026_test.py`. Records: `evaluation/results/availability_rules_fit.json` and `.md`.
+
+**SHA-256 of `availability_rules_fit.json`** (as written and stored, LF line endings): `bac6829db3e05921009d8e51f2b4fedb68678456a78010de4169ecb6817165d4`. The fit is frozen from here. If it changes, the confirmation test is void.
+
+**Checks:**
+- A rerun was byte-identical, including under a different `PYTHONHASHSEED`, and the DB was unchanged.
+- **As-of rule:** 75 snapshot uses, all before their run's kickoff cutoff.
+- **Yahoo raw responses:** all 30 match their SHA-256.
+- **Codes in no list:** none seen.
+- **2021 snap gap:** 91 of 2,506 population player-weeks in 2022 weeks 1–3 could be affected.
+
+**Rows:**
+- **S:** 30,153 history contributor rows, after 1,409 override rows were left out.
+- **T:** 2,339 `thu` rows.
+- **L:** 99 `sun` rows.
+
+**The override** (not fitted; checked here):
+- **History:** 1,409 of 1,409 sat.
+- **2026 `sun` runs:** 224 of 225 sat.
+- **2026 `thu` runs:** 238 of 260 sat (92%).
+
+**S, presumed starters:**
+
+| Report / practice | Sat |
+|---|---|
+| Out | 99% (every Out cell sat in full and is clipped) |
+| Doubtful / DNP | 99% |
+| Doubtful / Limited | 97.5% (roles merged) |
+| Questionable / DNP | 41.8% (n = 122) |
+| Questionable / Limited | 25.2% (n = 441) |
+| Questionable / Full | 9.8% (n = 92) |
+| No status / no practice entry | 2.5% (n = 7,601) |
+
+The three Questionable rates match section 8's 2022–2024 rates (42%, 25%, 9%). For "other" contributors, Questionable reads 62.5%, 43.8% and 28.5%, and no status 22.2%.
+
+**T against B_T, where they differ most:**
+
+| Cell | n | T | B_T |
+|---|---|---|---|
+| Questionable / Limited / starter | 69 (3 sat) | 9.0% | 25.2% |
+| Questionable / Limited / other | 84 | 33.4% | 43.8% |
+| Questionable / not captured / starter | 15 | 34.8% | 26.0% |
+| Questionable / DNP / starter | 53 | 49.8% | 41.8% |
+| No status / not captured / other | 195 | 15.9% | 21.3% |
+
+**L:**
+- **Late additions:** n = 19, 9 sat against 8.61 expected; **r_late = 1.021**.
+- **Carried:** n = 77, 25 sat against 26.99 expected; **r_carried = 0.946**.
+- **Unknown:** 3 rows, left out.
+- r_late > r_carried, the hypothesis' direction, but both are close to 1 at this size.
 
 ## Outcome
 
