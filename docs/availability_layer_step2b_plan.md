@@ -1,0 +1,108 @@
+# Availability layer, step 2b: a practice-squad rule
+
+**Status:** pre-registered 2026-12-03, before week 13 is loaded. No week 13–17 outcome has been read. Amended 2026-12-04, before any fit (Amendment 1, at the end). Part of ODDS.2027 workstream A (`docs/odds_2027_roadmap.md`).
+
+**Step 2 isn't changed.** Its plan (`docs/availability_layer_step2_plan.md`), its fit (`9d44614`) and its tests stay frozen. This step defines a **separate, competing rule** for one group of players. It's fitted now and tested once in January, beside step 2's confirmation run.
+
+**Deadline:** this file is committed on its own, and the fit in section 6 is committed, **before week 13 is loaded on Tuesday 2026-12-08**.
+
+## 1. Why this step exists
+
+Step 2's override puts P(sit) at 0.99 for every Yahoo `NA`. A read-only look on 2026-12-03 rebuilt step 2's own override rows for weeks 5–12 and found that:
+
+- **All 23 override rows that played had Yahoo `NA` as their only flag,** and each moved up to the active roster by game day. 22 were at Thursday runs, 1 at a Sunday run. **22 of the 23 were practice-squad players** (weekly-roster `DEV` at the run). The 23rd, Cedric Tillman at week 6 `thu`, read `ACT` only because that run had no pinned roster file and used week 5's row; he isn't a PS row under section 2 and stays on step 2's override.
+- **Every row flagged by a reserve source** (roster `RES`, Yahoo `IR`, ESPN `INJURY_RESERVE`) sat: 292 of 292.
+- **At Thursday,** DEV + Yahoo `NA` contributors sat 78 of 99. At Sunday, DEV + `NA` sat 75 of 76, but DEV players without `NA` played 12 of 19 (13 of those 19 had no Yahoo status, 6 had Yahoo `O`).
+
+So Yahoo `NA` mixes "off a roster" with "on the practice squad", and a practice-squad player is a genuine maybe, not a near-certainty. Clubs announce elevations the day before a game, so a Thursday run can't see them, while a Sunday-morning run can partly see them through Yahoo clearing `NA`.
+
+**These weeks 5–12 rows have already been looked at.** Any rule fitted on them is in-sample. The honest test is weeks 13–17, read once.
+
+## 2. Who the rule covers
+
+**A practice-squad (PS) row:** a contributor (step 2's definition) at a `thu` or `sun` run whose weekly-roster row read by that run (step 2's section 3 rule) is `DEV`, **and** whom no other override source flags: no reserve roster code, no Yahoo `IR`, `IR-R`, `PUP-R`, `NFI-R`, `EX`, `CEL` or `SUSP`, and no ESPN `INJURY_RESERVE` or `SUSPENSION`.
+
+- Yahoo `NA` **no longer triggers the override for a PS row.** For anyone else, step 2's override is unchanged.
+- **Role doesn't matter:** a PS row that is a presumed starter is still a PS row.
+- **Week 12's `thu` run is left out of the fit,** as in step 2.
+- Every other row keeps step 2's rules exactly.
+
+## 3. Inputs
+
+- **Information state:** Thursday cells for a player whose game is **after** the run's own calendar day (US/Eastern); Sunday cells for a player whose game is **on** the run's day. That matches step 2's split between T and S. A Thursday-game player at a `thu` run uses the Sunday cells: his elevation is announced the day before, so the run can see it the way a Sunday-morning run sees Sunday elevations.
+- **Used last game:** yes if he had at least one offensive snap or a stats row for his team in that team's most recent game before the run's week; otherwise no.
+- **Yahoo state** (Sunday cells only): `NA`, no `NA` (read, and any other non-reserve value or none, Yahoo `O` included), or not captured. In the Thursday cells, Yahoo isn't used; nearly every such PS row has `NA` then.
+- **Recorded but not used: "active weeks since the practice squad".** The number of 2026 weeks before the run's week, after his first `DEV` row of the season in the final weekly roster, whose final weekly-roster row is `ACT`. The run's own row (`DEV`, by the PS definition) closes the window; the final row for the run's own week is never used, since that's the outcome. Back-to-back elevations show as consecutive `ACT` rows, and this count includes them. It also counts weeks after a signing, so it's a rough count of elevations and signings together. It's reported in the fit and the test as context, and enters no probability. Under the current CBA, a player gets three standard elevations per season, and a fourth game requires signing him.
+
+## 4. Cells and fit
+
+**Thursday cells:** used last game, yes or no. Two cells.
+
+**Sunday cells:** Yahoo state × used last game. Six cells. The two "not captured" cells have no rows in weeks 5–12 and stay at p0.
+
+**Prior:** for each information state, the pooled PS sit rate over all of that state's fit rows, p0(Thursday) and p0(Sunday).
+
+**Fit:** every `thu` run from week 5 through week 11, and every `sun` run from week 5 through week 12, each row going to the cells of its information state:
+
+> PS(cell) = (sat + k · p0(state)) / (n + k), with **k = 20**, clipped to [0.01, 0.99]
+
+A cell with no rows stays at p0(state).
+
+**No history prior.** History's weekly roster records each week's final status, so an elevated player shows `ACT` for that week. History can't show "on the practice squad as of Thursday" without guessing, so this rule is fitted on 2026 alone.
+
+## 5. The test (Test D): weeks 13–17, once
+
+**When:** after week 17 is loaded, once, in the same session as step 2's confirmation run, and with no interim looks. This step's script has its own `--confirmation` flag. Like step 2's, it refuses any week from 13 on without that flag, and refuses to run until weeks 13 through 17 are all loaded.
+
+**Population:** every PS row (section 2) in every `thu` and `sun` run from week 13 through week 17.
+
+**Compared:**
+- **PS rule:** section 4's fitted cells.
+- **Baseline: step 2's handling of the same rows.** That's 0.99 where Yahoo says `NA`. Otherwise it's what step 2 assigns: its fitted T for a player whose game is after the run's day, and S for a player whose game is on the run's day (Sunday runs, and Thursday-game players at `thu` runs). T is used, not B_T, whatever Test A decides, so the baseline is fixed now.
+
+**Metric and rule** (step 2's settings):
+- Brier score, pooled over both slots.
+- Paired bootstrap, 10,000 resamples of player-runs, seed 12345.
+- **Adopted only if** the PS rule's Brier score is lower **and** it wins in at least 90% of resamples.
+- Reported per slot as well, with log loss and step 2's reliability bands. The adoption decision rests on the pooled result only.
+
+**If adopted:** live runs from 2027 use the PS rule for PS rows. If not, step 2's handling stands. Either way, the display line shows the practice-squad facts ("practice squad; active 2 of the last 3 weeks").
+
+**Expected size:** weeks 5–12 gave 111 PS rows at `thu` runs (84 in the fit's weeks) and 95 at `sun` runs, so weeks 13–17 should give roughly 60–70 at each. That's bigger than step 2's Test C, and the baseline is far off at Thursday (0.99 against about 79% observed), so this test has a fair chance of a clear answer either way.
+
+## 6. Run order
+
+1. **Commit this file alone**, before anything is fitted.
+2. **Write `evaluation/availability_ps_rule_2026.py`.** It imports step 2's script for every shared definition (population, contributors, roster row, override reasons, T, S) and doesn't edit it. Tests cover:
+   - the week-13 refusal and the confirmation guard;
+   - k fixed at 20;
+   - the PS definition (a DEV row with Yahoo `NA` and no other flag is a PS row; DEV plus any reserve flag is not);
+   - the "used last game" rule;
+   - week 12 `thu` left out.
+3. **Fit** on the weeks in section 4. Write `evaluation/results/availability_ps_fit.json` and `.md`. Include each cell's n, sat, raw rate and fitted value, both priors, and the active-weeks counts.
+4. **Record the fit:** add a "Fit" section here with the date, the fit JSON's SHA-256 and the cell values. Commit the code, tests, fit files and that section together **before the week-13 load**. From then on the fit is frozen.
+5. **In January,** run `--confirmation` once, in the same session as step 2's. Add an "Outcome" section without editing sections 1–6, and commit.
+
+## 7. Known gaps
+
+- **In-sample fit:** the rule was designed after looking at weeks 5–12. Test D is the only honest evidence.
+- **Elevation versus signing:** a signed player stays `ACT` and should no longer be a PS row. A late signing that the Thursday file doesn't show yet will look like a PS row that played.
+- **Monday-night elevations** come after both morning runs, so no run sees them.
+- **Small cells,** especially at Sunday, where six cells share about 60 rows. Shrinkage toward p0 handles empty or thin cells; it doesn't create information.
+- **"Used last game" is a choice,** fixed here and not tuned. A longer window (last 2 or 3 games) might do better, but that's for a later step.
+
+## Amendment 1 (2026-12-04, before any fit, no week 13+ data read)
+
+Claude Code checked the plan against the weeks 5–12 data (already looked at on 2026-12-03) and run metadata. Fixed above, in place:
+
+1. **"Active weeks" was ambiguous** and its plain reading missed back-to-back elevations, which show as consecutive `ACT` rows. It's now defined as `ACT` weeks since his first `DEV` row, closed by the run's own `DEV` row (section 3). Still recorded only.
+2. **Thursday-game players at `thu` runs:** the PS rule uses the Sunday cells for them, and Test D's baseline gives them S, as step 2 does (sections 3 and 5). There were 5 such rows in weeks 5–12, all with Yahoo `NA`.
+3. **Factual corrections, no rule change:** 22 of the 23 misses were `DEV` at the run (Tillman's week 6 row was a missing-file artefact); the "no `NA`" Sunday group includes 6 Yahoo `O` rows; the PS row counts are 111 Thursday (84 in the fit) and 95 Sunday (sections 1 and 5).
+
+## Fit
+
+_Not fitted yet._
+
+## Outcome
+
+_Not run yet._
