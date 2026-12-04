@@ -1,6 +1,6 @@
 # Availability layer, step 2b: a practice-squad rule
 
-**Status:** pre-registered 2026-12-03, before week 13 is loaded. No week 13–17 outcome has been read. Amended 2026-12-04, before any fit (Amendment 1, at the end). Part of ODDS.2027 workstream A (`docs/odds_2027_roadmap.md`).
+**Status:** pre-registered 2026-12-03, before week 13 is loaded. No week 13–17 outcome has been read. Amended twice on 2026-12-04, before any fit (Amendments 1 and 2, at the end). Amendment 2 came after this file was first committed (`2cca76b`) and is committed before the fit. Part of ODDS.2027 workstream A (`docs/odds_2027_roadmap.md`).
 
 **Step 2 isn't changed.** Its plan (`docs/availability_layer_step2_plan.md`), its fit (`9d44614`) and its tests stay frozen. This step defines a **separate, competing rule** for one group of players. It's fitted now and tested once in January, beside step 2's confirmation run.
 
@@ -29,7 +29,7 @@ So Yahoo `NA` mixes "off a roster" with "on the practice squad", and a practice-
 
 ## 3. Inputs
 
-- **Information state:** Thursday cells for a player whose game is **after** the run's own calendar day (US/Eastern); Sunday cells for a player whose game is **on** the run's day. That matches step 2's split between T and S. A Thursday-game player at a `thu` run uses the Sunday cells: his elevation is announced the day before, so the run can see it the way a Sunday-morning run sees Sunday elevations.
+- **Information state:** Thursday cells for a player whose game is **after** the run's own calendar day (US/Eastern); Sunday cells for a player whose game is **on** the run's day. A Thursday-game player at a `thu` run uses the Sunday cells: his elevation is announced the day before, so the run can see it the way a Sunday-morning run sees Sunday elevations. **A Monday-night player at a `sun` run uses the Thursday cells:** his elevation comes on Sunday afternoon, after the run, so the run knows no more about it than a Thursday run does. This rule goes by what the run can see, so it differs from step 2's split in one place: step 2 gives every `sun`-run row S, Monday-night players included.
 - **Used last game:** yes if he had at least one offensive snap or a stats row for his team in that team's most recent game before the run's week; otherwise no.
 - **Yahoo state** (Sunday cells only): `NA`, no `NA` (read, and any other non-reserve value or none, Yahoo `O` included), or not captured. In the Thursday cells, Yahoo isn't used; nearly every such PS row has `NA` then.
 - **Recorded but not used: "active weeks since the practice squad".** The number of 2026 weeks before the run's week, after his first `DEV` row of the season in the final weekly roster, whose final weekly-roster row is `ACT`. The run's own row (`DEV`, by the PS definition) closes the window; the final row for the run's own week is never used, since that's the outcome. Back-to-back elevations show as consecutive `ACT` rows, and this count includes them. It also counts weeks after a signing, so it's a rough count of elevations and signings together. It's reported in the fit and the test as context, and enters no probability. Under the current CBA, a player gets three standard elevations per season, and a fourth game requires signing him.
@@ -58,7 +58,7 @@ A cell with no rows stays at p0(state).
 
 **Compared:**
 - **PS rule:** section 4's fitted cells.
-- **Baseline: step 2's handling of the same rows.** That's 0.99 where Yahoo says `NA`. Otherwise it's what step 2 assigns: its fitted T for a player whose game is after the run's day, and S for a player whose game is on the run's day (Sunday runs, and Thursday-game players at `thu` runs). T is used, not B_T, whatever Test A decides, so the baseline is fixed now.
+- **Baseline: step 2's handling of the same rows.** That's 0.99 where Yahoo says `NA`. Otherwise it's what step 2 assigns. At a `sun` run that's S for **every** row, Monday-night players included. At a `thu` run it's T for a player whose game is after the run's day, and S for a Thursday-game player. The baseline follows step 2 by slot even where the PS rule's information state differs (section 3). T is used, not B_T, whatever Test A decides, so the baseline is fixed now.
 
 **Metric and rule** (step 2's settings):
 - Brier score, pooled over both slots.
@@ -98,6 +98,14 @@ Claude Code checked the plan against the weeks 5–12 data (already looked at on
 1. **"Active weeks" was ambiguous** and its plain reading missed back-to-back elevations, which show as consecutive `ACT` rows. It's now defined as `ACT` weeks since his first `DEV` row, closed by the run's own `DEV` row (section 3). Still recorded only.
 2. **Thursday-game players at `thu` runs:** the PS rule uses the Sunday cells for them, and Test D's baseline gives them S, as step 2 does (sections 3 and 5). There were 5 such rows in weeks 5–12, all with Yahoo `NA`.
 3. **Factual corrections, no rule change:** 22 of the 23 misses were `DEV` at the run (Tillman's week 6 row was a missing-file artefact); the "no `NA`" Sunday group includes 6 Yahoo `O` rows; the PS row counts are 111 Thursday (84 in the fit) and 95 Sunday (sections 1 and 5).
+
+## Amendment 2 (2026-12-04, after the plan's first commit `2cca76b`, before any fit, no week 13+ data read)
+
+Claude Code found that Amendment 1's wording sent the 7 Monday-night PS rows at `sun` runs in weeks 5–12 (weeks 6, 7, 9 and 12; all Yahoo `NA`) to opposite cells in sections 3 and 5. Fixed in place:
+
+1. **The PS rule:** a Monday-night player at a `sun` run uses the **Thursday** cells, by the information-state logic of section 3. These 7 rows join p0(Thursday) and the Thursday cells' fit.
+2. **Test D's baseline:** step 2's handling by slot, so S for every `sun`-run row, these 7 included (section 5).
+3. **Removed** the claim that section 3's split matches step 2's. It doesn't for Monday-night players at `sun` runs, and section 3 now says so.
 
 ## Fit
 
