@@ -1,0 +1,333 @@
+{
+ "PS": {
+  "cells": {
+   "sunday | Yahoo NA | used last game no": {
+    "PS": 0.956284,
+    "n": 41,
+    "raw_rate": 1.0,
+    "sat": 41,
+    "state": "sunday",
+    "used_last_game": "no",
+    "yahoo_state": "NA"
+   },
+   "sunday | Yahoo NA | used last game yes": {
+    "PS": 0.946667,
+    "n": 30,
+    "raw_rate": 1.0,
+    "sat": 30,
+    "state": "sunday",
+    "used_last_game": "yes",
+    "yahoo_state": "NA"
+   },
+   "sunday | Yahoo no_NA | used last game no": {
+    "PS": 0.820513,
+    "n": 6,
+    "raw_rate": 0.666667,
+    "sat": 4,
+    "state": "sunday",
+    "used_last_game": "no",
+    "yahoo_state": "no_NA"
+   },
+   "sunday | Yahoo no_NA | used last game yes": {
+    "PS": 0.616162,
+    "n": 13,
+    "raw_rate": 0.230769,
+    "sat": 3,
+    "state": "sunday",
+    "used_last_game": "yes",
+    "yahoo_state": "no_NA"
+   },
+   "sunday | Yahoo not_captured | used last game no": {
+    "PS": 0.866667,
+    "n": 0,
+    "raw_rate": null,
+    "sat": 0,
+    "state": "sunday",
+    "used_last_game": "no",
+    "yahoo_state": "not_captured"
+   },
+   "sunday | Yahoo not_captured | used last game yes": {
+    "PS": 0.866667,
+    "n": 0,
+    "raw_rate": null,
+    "sat": 0,
+    "state": "sunday",
+    "used_last_game": "yes",
+    "yahoo_state": "not_captured"
+   },
+   "thursday | used last game no": {
+    "PS": 0.880361,
+    "n": 51,
+    "raw_rate": 0.921569,
+    "sat": 47,
+    "state": "thursday",
+    "used_last_game": "no",
+    "yahoo_state": null
+   },
+   "thursday | used last game yes": {
+    "PS": 0.646649,
+    "n": 38,
+    "raw_rate": 0.578947,
+    "sat": 22,
+    "state": "thursday",
+    "used_last_game": "yes",
+    "yahoo_state": null
+   }
+  },
+  "k": 20,
+  "p0": {
+   "sunday": {
+    "n": 90,
+    "p0": 0.866667,
+    "sat": 78
+   },
+   "thursday": {
+    "n": 89,
+    "p0": 0.775281,
+    "sat": 69
+   }
+  },
+  "rows": 179
+ },
+ "active_weeks": {
+  "fit_rows_by_state": {
+   "sunday": {
+    "0": {
+     "n": 21,
+     "sat": 19
+    },
+    "1": {
+     "n": 39,
+     "sat": 33
+    },
+    "2": {
+     "n": 9,
+     "sat": 6
+    },
+    "3": {
+     "n": 10,
+     "sat": 9
+    },
+    "4": {
+     "n": 2,
+     "sat": 2
+    },
+    "5": {
+     "n": 4,
+     "sat": 4
+    },
+    "6": {
+     "n": 5,
+     "sat": 5
+    }
+   },
+   "thursday": {
+    "0": {
+     "n": 29,
+     "sat": 23
+    },
+    "1": {
+     "n": 38,
+     "sat": 29
+    },
+    "2": {
+     "n": 9,
+     "sat": 5
+    },
+    "3": {
+     "n": 8,
+     "sat": 7
+    },
+    "5": {
+     "n": 2,
+     "sat": 2
+    },
+    "6": {
+     "n": 3,
+     "sat": 3
+    }
+   }
+  },
+  "note": "recorded only; enters no probability (plan section 3, Amendment 1)"
+ },
+ "checks": {
+  "as_of": {
+   "snapshot_uses": 75,
+   "violations": 0
+  },
+  "baseline_kind": {
+   "0.99 (Yahoo NA)": 175,
+   "S": 19,
+   "T": 12
+  },
+  "baseline_resolved_for_every_ps_row": true,
+  "db_opened": "read-only (?mode=ro)",
+  "dev_contributors_with_another_override_source": 0,
+  "fit_rows": {
+   "sun": 95,
+   "thu": 84
+  },
+  "ps_rows_by_slot_and_state": {
+   "sun -> sunday": 88,
+   "sun -> thursday": 7,
+   "thu -> sunday": 5,
+   "thu -> thursday": 106
+  },
+  "ps_rows_left_out_of_fit": {
+   "thu week 12": 27
+  },
+  "ps_rows_weeks_5_12": {
+   "sun": 95,
+   "thu": 111
+  },
+  "ps_rows_with_yahoo_na": {
+   "sun": 76,
+   "thu": 99
+  },
+  "runs": [
+   {
+    "ps_rows": 3,
+    "run_id": "2026w05-thu-20261008T140007Z",
+    "slot": "thu",
+    "week": 5
+   },
+   {
+    "ps_rows": 3,
+    "run_id": "2026w05-sun-20261011T140005Z",
+    "slot": "sun",
+    "week": 5
+   },
+   {
+    "ps_rows": 4,
+    "run_id": "2026w06-thu-20261015T140007Z",
+    "slot": "thu",
+    "week": 6
+   },
+   {
+    "ps_rows": 13,
+    "run_id": "2026w06-sun-20261018T140004Z",
+    "slot": "sun",
+    "week": 6
+   },
+   {
+    "ps_rows": 18,
+    "run_id": "2026w07-thu-20261022T140006Z",
+    "slot": "thu",
+    "week": 7
+   },
+   {
+    "ps_rows": 10,
+    "run_id": "2026w07-sun-20261025T140005Z",
+    "slot": "sun",
+    "week": 7
+   },
+   {
+    "ps_rows": 12,
+    "run_id": "2026w08-thu-20261029T140005Z",
+    "slot": "thu",
+    "week": 8
+   },
+   {
+    "ps_rows": 9,
+    "run_id": "2026w08-sun-20261101T150005Z",
+    "slot": "sun",
+    "week": 8
+   },
+   {
+    "ps_rows": 13,
+    "run_id": "2026w09-thu-20261105T150006Z",
+    "slot": "thu",
+    "week": 9
+   },
+   {
+    "ps_rows": 12,
+    "run_id": "2026w09-sun-20261108T152916Z",
+    "slot": "sun",
+    "week": 9
+   },
+   {
+    "ps_rows": 13,
+    "run_id": "2026w10-thu-20261112T150005Z",
+    "slot": "thu",
+    "week": 10
+   },
+   {
+    "ps_rows": 12,
+    "run_id": "2026w10-sun-20261115T150004Z",
+    "slot": "sun",
+    "week": 10
+   },
+   {
+    "ps_rows": 21,
+    "run_id": "2026w11-thu-20261119T150004Z",
+    "slot": "thu",
+    "week": 11
+   },
+   {
+    "ps_rows": 20,
+    "run_id": "2026w11-sun-20261122T150004Z",
+    "slot": "sun",
+    "week": 11
+   },
+   {
+    "ps_rows": 27,
+    "run_id": "2026w12-thu-20261125T204357Z",
+    "slot": "thu",
+    "week": 12
+   },
+   {
+    "ps_rows": 16,
+    "run_id": "2026w12-sun-20261129T150004Z",
+    "slot": "sun",
+    "week": 12
+   }
+  ],
+  "yahoo_na_only_rows_not_ps_stay_on_step2_override": {
+   "sun (no row)": 1,
+   "sun ACT": 4,
+   "thu ACT": 12,
+   "thu INA": 1
+  }
+ },
+ "constants": {
+  "clip": [
+   0.01,
+   0.99
+  ],
+  "fit_weeks": {
+   "sun": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "thu": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  "k": 20,
+  "override_p": 0.99,
+  "ps_exempt_override_reason": "Yahoo NA"
+ },
+ "plan": "docs/availability_layer_step2b_plan.md (pre-registered 2026-12-03; Amendments 1 and 2, 2026-12-04)",
+ "readings_recorded": [
+  "Information state is decided by the game's day against the run's own day, whatever the slot: a Monday-night player at a sun run takes the Thursday cells (Amendment 2), while Test D's baseline gives him S, as step 2 does for every sun-run row.",
+  "'Used last game' uses step 2's 'played for the team' (an offensive snap or a stats row for that team) in the team's most recent regular-season game before the run's week (step 2's team_last3).",
+  "Active weeks read roster_weekly_2026.csv rows for weeks before the run's week only; a player with no DEV row before the run's week has 0.",
+  "Test D's baseline uses step 2's frozen fit file (its SHA-256 is recorded above); S for a row whose practice wasn't captured is S_marg, as in step 2's B_T."
+ ],
+ "step2_fit": {
+  "file": "evaluation/results/availability_rules_fit.json",
+  "sha256": "bac6829db3e05921009d8e51f2b4fedb68678456a78010de4169ecb6817165d4"
+ }
+}

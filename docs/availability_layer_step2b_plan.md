@@ -109,7 +109,49 @@ Claude Code found that Amendment 1's wording sent the 7 Monday-night PS rows at 
 
 ## Fit
 
-_Not fitted yet._
+**Fitted 2026-12-04**, after Amendment 2's commit (`e482f83`) and before the week-13 load, by `evaluation/availability_ps_rule_2026.py`. Results: `evaluation/results/availability_ps_fit.json` (SHA-256 `db4fbc271a8ba08602531d6557fa2a8828e9fc729183e6ac71fd1be5eac348d7`) and `.md`. Frozen from this commit on.
+
+**Checks:**
+- **Data:** DB opened read-only; its hash was the same before and after. Two runs with different hash seeds wrote byte-identical files. No week 13+ data was read: the script refuses a DB with week-13 stats rows, and none was present.
+- **As-of rule:** 75 snapshot uses, all before their run's kickoff cutoff.
+- **Step 2's fit file,** the source of Test D's baseline, was read at SHA-256 `bac6829d…` (the value in step 2's Fit section).
+- **Rows and baseline:**
+  - **PS rows, weeks 5–12:** 111 at `thu` runs and 95 at `sun` runs, as section 5 says. 99 and 76 of them had Yahoo `NA`.
+  - **Fit rows:** 84 `thu` (week 12's 27 left out) and 95 `sun`.
+  - **No `DEV` contributor carried another override source,** so none was turned away from the PS rule. The Yahoo-`NA`-only rows that aren't PS rows (13 at `thu` runs, 5 at `sun`) stay on step 2's override.
+  - **Routing (Amendments 1 and 2):** 2 Thursday-game rows from `thu` runs in the fit's weeks go to the Sunday cells, and 7 Monday-night rows from `sun` runs go to the Thursday cells.
+  - **Test D's baseline** resolves for every PS row in weeks 5–12: 0.99 for 175, S for 19, T for 12.
+
+**Priors:**
+
+| State | n | Sat | p0 |
+|---|---:|---:|---:|
+| Thursday | 89 | 69 | 77.5% |
+| Sunday | 90 | 78 | 86.7% |
+
+**Cells (k = 20):**
+
+| State | Yahoo | Used last game | n | Sat | Raw rate | PS |
+|---|---|---|---:|---:|---:|---:|
+| Thursday | – | yes | 38 | 22 | 57.9% | 64.7% |
+| Thursday | – | no | 51 | 47 | 92.2% | 88.0% |
+| Sunday | `NA` | yes | 30 | 30 | 100% | 94.7% |
+| Sunday | `NA` | no | 41 | 41 | 100% | 95.6% |
+| Sunday | no `NA` | yes | 13 | 3 | 23.1% | 61.6% |
+| Sunday | no `NA` | no | 6 | 4 | 66.7% | 82.1% |
+| Sunday | not captured | yes | 0 | 0 | – | 86.7% (p0) |
+| Sunday | not captured | no | 0 | 0 | – | 86.7% (p0) |
+
+**What the in-sample fit shows,** which Test D has to confirm:
+- **Thursday:** "used last game" separates sharply: 58% sat against 92%.
+- **Sunday, Yahoo `NA`:** all 71 rows sat. The one Sunday miss in step 2's override check, a Monday-night player, now sits in the Thursday cells.
+- **Sunday, no `NA`:** the cells are thin (19 rows), so the shrinkage toward p0 keeps them far from their raw rates.
+
+**Active weeks** (recorded only; fit rows, sat of n):
+- **Thursday:** 0 weeks 23 of 29, 1 week 29 of 38, 2 weeks 5 of 9, 3+ weeks 12 of 13.
+- **Sunday:** 0 weeks 19 of 21, 1 week 33 of 39, 2 weeks 6 of 9, 3+ weeks 20 of 21.
+
+The full table is in the fit files.
 
 ## Outcome
 

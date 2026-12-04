@@ -50,7 +50,11 @@ Ordered roughly by dependency. Each one names its source and its status.
 - **Also:** fix the long-gone presumed starter in the same work.
 - **Baseline:** the v3 final model. Pre-registered group test, precision@10 per position plus the label-mechanism check.
 - **Feeds ODDS.2027** as a feature, and Trust (F) as the contingency input.
-- **Status:** step 1 done 2026-12-02: the calibration of every live pre-game status against who sat, 2026 weeks 5–12, pre-registered in `docs/availability_layer_plan.md` (results: `evaluation/results/availability_calibration_2026.md`). Step 2 fitted 2026-12-02, before the week-13 load: sit probabilities for `thu` and `sun` runs (Sunday rule S on 2022–2025, Thursday rule T and late-addition multipliers L on 2026 weeks 5–11, presumed-starter rule v2 with a pass-attempt rule for QBs, and a reserve override), pre-registered in `docs/availability_layer_step2_plan.md` (Amendments 1 and 2; fit: `evaluation/results/availability_rules_fit.md`, headlines in that plan's Fit section). The fit is frozen; weeks 13–17 are read once, by its `--confirmation` run after week 17, which decides T against B_T and S+L against S. Next: that run, then step 3's pre-registration (expected share as a feature). Work DB `faab_history_v3_work.db` is kept for it.
+- **Status:** step 1 done 2026-12-02: the calibration of every live pre-game status against who sat, 2026 weeks 5–12, pre-registered in `docs/availability_layer_plan.md` (results: `evaluation/results/availability_calibration_2026.md`). Step 2 fitted 2026-12-02, before the week-13 load: sit probabilities for `thu` and `sun` runs (Sunday rule S on 2022–2025, Thursday rule T and late-addition multipliers L on 2026 weeks 5–11, presumed-starter rule v2 with a pass-attempt rule for QBs, and a reserve override), pre-registered in `docs/availability_layer_step2_plan.md` (Amendments 1 and 2; fit: `evaluation/results/availability_rules_fit.md`, headlines in that plan's Fit section). The fit is frozen; weeks 13–17 are read once, by its `--confirmation` run after week 17, which decides T against B_T and S+L against S. Step 2b pre-registered 2026-12-03 and fitted 2026-12-04, before the week-13 load: a separate practice-squad rule competing with step 2's handling of practice-squad rows (`docs/availability_layer_step2b_plan.md`, Amendments 1 and 2; fit: `evaluation/results/availability_ps_fit.md`). It's frozen and is tested once (Test D) in January, in the same session as step 2's confirmation run. Next: those two runs, then step 3's pre-registration (expected share as a feature). Work DB `faab_history_v3_work.db` is kept for it.
+- **Findings for step 3** (from the 2026-12-03 read-only look at step 2's override rows, weeks 5–12):
+  - **Yahoo `NA` mixes two things:** a player off any roster and a practice-squad (`DEV`) player. All 23 override rows that played had Yahoo `NA` as their only flag, and 22 were practice-squad players who moved up by game day.
+  - **Reserve sources held at both slots:** every row flagged by roster `RES`, Yahoo `IR` or ESPN `INJURY_RESERVE` sat, 292 of 292.
+  - **Yahoo clearing `NA` at Sunday works as an elevation signal for practice-squad players:** DEV + `NA` sat 75 of 76 at `sun` runs, while DEV players without Yahoo NA (no status or Yahoo O) played 12 of 19. At Thursday nothing shows it yet (DEV + `NA` played 21 of 99).
 
 ### B. Walk-forward backtest infrastructure
 
@@ -103,6 +107,8 @@ Ordered roughly by dependency. Each one names its source and its status.
   - How the parts recombine into a breakout ranking or probability.
   - The pre-registered metric.
   - Whether it replaces the single model or runs as a separate arm against it.
+- **Feature ideas** (idea only, nothing built):
+  - **Elevation count** as a possible breakout-trend signal: a practice-squad player who keeps getting elevated is gaining a role. A player gets 3 standard elevations a season, and a 4th game requires signing him. The weekly roster can't yet separate an elevation from a signing (both show as `ACT`); step 2b records a rough count ("active weeks since the practice squad").
 - **Status:** idea only.
 
 ### F. Trust metric
@@ -154,3 +160,4 @@ Ordered roughly by dependency. Each one names its source and its status.
 - 2026-11-30: created from a claude.ai chat. Gathers plan section 8, Tracker phase 2, the v3 change set items, the breakout-trend target, the opportunity/efficiency idea and the Trust metric under the ODDS.2027 name.
 - 2026-12-02: workstream A step 1 pre-registered (`docs/availability_layer_plan.md`, with Amendment 1) and run (`evaluation/availability_calibration_2026.py`); status line updated.
 - 2026-12-02: workstream A step 2 pre-registered (`docs/availability_layer_step2_plan.md`, with Amendments 1 and 2) and fitted (`evaluation/availability_rules_2026.py`, `evaluation/results/availability_rules_fit.json`); status line updated.
+- 2026-12-04: workstream A step 2b pre-registered (`docs/availability_layer_step2b_plan.md`, with Amendments 1 and 2) and fitted (`evaluation/availability_ps_rule_2026.py`, `evaluation/results/availability_ps_fit.json`); status line, "Findings for step 3" note and E's "elevation count" idea added.
