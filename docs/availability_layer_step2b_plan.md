@@ -1,6 +1,6 @@
 # Availability layer, step 2b: a practice-squad rule
 
-**Status:** pre-registered 2026-12-03, before week 13 is loaded. No week 13–17 outcome has been read. Amended twice on 2026-12-04, before any fit (Amendments 1 and 2, at the end). Amendment 2 came after this file was first committed (`2cca76b`) and is committed before the fit. Part of ODDS.2027 workstream A (`docs/odds_2027_roadmap.md`).
+**Status:** pre-registered 2026-12-03, before week 13 is loaded. No week 13–17 outcome has been read. Amended twice on 2026-12-04, before any fit (Amendments 1 and 2, at the end). Amendment 2 came after this file was first committed (`2cca76b`) and is committed before the fit. **Amendment 3** (2026-12-04) came **after the fit** and changes only how Test D decides; the fit is untouched. Part of ODDS.2027 workstream A (`docs/odds_2027_roadmap.md`).
 
 **Step 2 isn't changed.** Its plan (`docs/availability_layer_step2_plan.md`), its fit (`9d44614`) and its tests stay frozen. This step defines a **separate, competing rule** for one group of players. It's fitted now and tested once in January, beside step 2's confirmation run.
 
@@ -60,13 +60,13 @@ A cell with no rows stays at p0(state).
 - **PS rule:** section 4's fitted cells.
 - **Baseline: step 2's handling of the same rows.** That's 0.99 where Yahoo says `NA`. Otherwise it's what step 2 assigns. At a `sun` run that's S for **every** row, Monday-night players included. At a `thu` run it's T for a player whose game is after the run's day, and S for a Thursday-game player. The baseline follows step 2 by slot even where the PS rule's information state differs (section 3). T is used, not B_T, whatever Test A decides, so the baseline is fixed now.
 
-**Metric and rule** (step 2's settings):
-- Brier score, pooled over both slots.
-- Paired bootstrap, 10,000 resamples of player-runs, seed 12345.
-- **Adopted only if** the PS rule's Brier score is lower **and** it wins in at least 90% of resamples.
-- Reported per slot as well, with log loss and step 2's reliability bands. The adoption decision rests on the pooled result only.
+**Metric and rule** (step 2's settings, decided **separately for each information state**; Amendment 3):
+- **Two decisions, D-Thu and D-Sun.** D-Thu covers PS rows in the Thursday information state (section 3: `thu`-run rows whose game is after the run's day, plus Monday-night rows at `sun` runs). D-Sun covers PS rows in the Sunday information state (`sun`-run rows whose game is on the run's day, plus Thursday-game rows at `thu` runs).
+- **For each:** Brier score over that state's rows; paired bootstrap, 10,000 resamples of that state's player-runs, seed 12345.
+- **Each is adopted only if** the PS rule's Brier score is lower on that state's rows **and** it wins in at least 90% of that state's resamples.
+- **Reported as well:** the pooled result over both states (which decides nothing), each state's result by slot, log loss, and step 2's reliability bands.
 
-**If adopted:** live runs from 2027 use the PS rule for PS rows. If not, step 2's handling stands. Either way, the display line shows the practice-squad facts ("practice squad; active 2 of the last 3 weeks").
+**If adopted:** from 2027, live runs use the PS rule's cells for PS rows in each information state that passed, and step 2's handling for each state that didn't. Either way, the display line shows the practice-squad facts ("practice squad; active 2 of the last 3 weeks").
 
 **Expected size:** weeks 5–12 gave 111 PS rows at `thu` runs (84 in the fit's weeks) and 95 at `sun` runs, so weeks 13–17 should give roughly 60–70 at each. That's bigger than step 2's Test C, and the baseline is far off at Thursday (0.99 against about 79% observed), so this test has a fair chance of a clear answer either way.
 
@@ -152,6 +152,16 @@ Claude Code found that Amendment 1's wording sent the 7 Monday-night PS rows at 
 - **Sunday:** 0 weeks 19 of 21, 1 week 33 of 39, 2 weeks 6 of 9, 3+ weeks 20 of 21.
 
 The full table is in the fit files.
+
+## Amendment 3 (2026-12-04, after the fit `e22d454`, before the week-13 load, no week 13+ data read)
+
+**What changed:** Test D's adoption decision. It's now made separately for the Thursday and Sunday information states (D-Thu and D-Sun), each with the original Brier and 90% bootstrap bar. Before, one decision was made on both states pooled. Section 5 is edited in place. **The fit, its cells and k are unchanged.**
+
+**Why, stated plainly:** this was decided **after seeing the fitted cells**. k = 20 pulls the thin Sunday cells hard toward p0(Sunday) = 86.7%: Yahoo `NA` from 100% raw to about 95%, and "no `NA`, used last game" from 23% raw to 62%. Step 2's handling already gives `NA` 0.99, and gives a no-status backup S's rate (about 22% for role "other"). So on Sunday-state rows the PS rule may well be worse than the baseline. A pooled decision could then adopt the Sunday cells on the strength of the Thursday cells alone. Deciding per state means each half is adopted only on its own evidence.
+
+**Why it's still a fair test:** the fitted values come only from weeks 5–12, which had already been read. They carry no information about weeks 13–17, and no week 13–17 outcome had been read when this was committed.
+
+**The cost:** two decisions instead of one give two chances of a false adoption. The 90% bar is kept for each, and that cost is accepted.
 
 ## Outcome
 
