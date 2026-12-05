@@ -226,6 +226,7 @@ from team_crosswalk import norm_team  # noqa: E402 -- shared crosswalk; see data
 import injuries  # noqa: E402 -- the Out/Doubtful rule, shared with the tracker's pool rule
 import starter_back  # noqa: E402 -- the display-only "starter back" flag (model/starter_back.py)
 import thin_window  # noqa: E402 -- the display-only "thin window" flag (model/thin_window.py)
+import status_flags as unofficial_flags  # noqa: E402 -- the display-only "unofficial game status" flag (model/status_flags.py)
 import yahoo_status  # noqa: E402 -- Yahoo's status against a long-term roster status (pool rule v4), shared likewise
 
 # See the module docstring's TIMEZONE NOTE for how this was determined.
@@ -449,8 +450,10 @@ def render_markdown_report(output, status_flags=None, flag_note=None):
     is display only too: a STARTER_BACK_MARK beside the name and a section
     after the table, in plain words. So are a record's `thin_window` and
     `practice` entries (from 2026-11-12: a THIN_WINDOW_MARK and its section,
-    the practice report) and the injury rule's `game_status` summary line.
-    A file without them reads as before."""
+    the practice report) and the injury rule's `game_status` summary line,
+    and (from 2026-12-04) a record's `unofficial_status` (model/status_flags.py:
+    its marker beside the name and its section). A file without them reads as
+    before."""
     counts = output["counts"]
     model = output.get("model") or {}
     lines = [
@@ -502,7 +505,7 @@ def render_markdown_report(output, status_flags=None, flag_note=None):
     for r in output["top"]:
         flag = (status_flags or {}).get(r["player_id"])
         name = ((f"{r['name']} **({flag})**" if flag else r["name"]) + (STARTER_BACK_MARK if r.get("starter_back") else "")
-                + (THIN_WINDOW_MARK if r.get("thin_window") else ""))
+                + (THIN_WINDOW_MARK if r.get("thin_window") else "") + unofficial_flags.inline_marker(r))
         lines.append(f"| {r['rank']} | {name} | {r['pos']} | {r['team']} | {r['score']:.4f} |")
     lines += starter_back_section(output["top"])
     notes = (output.get("starter_back_rule") or {}).get("data_notes") or []
@@ -510,6 +513,7 @@ def render_markdown_report(output, status_flags=None, flag_note=None):
         lines += ["", "_Starter back, data this run lacked: " + "; ".join(notes) + "._"]
     lines += thin_window_section(output["top"])
     lines += practice_section(output["top"])
+    lines += unofficial_flags.section(output["top"])
     withheld = output.get("injury_watch_list") or []
     if withheld:
         rule = output.get("injury_rule") or {}
@@ -911,10 +915,11 @@ def write_output(model_path, model_commit, model_meta, args, names, ranked, stab
                   n_via_production_only, n_via_draft_only, n_via_both, json_out_path,
                   mixed_window_records, yahoo_override_records, yahoo_summary, starter_back_of=None,
                   yahoo_roster_records=(), yahoo_roster_rule=None, thin_window_of=None, practice_of=None,
-                  starter_back_notes=()):
+                  starter_back_notes=(), unofficial_of=None, unofficial_rule=None):
     starter_back_of = starter_back_of or {}
     thin_window_of = thin_window_of or {}
     practice_of = practice_of or {}
+    unofficial_of = unofficial_of or {}
 
     def player_record(pid, feat, score=None):
         rec = {
@@ -928,6 +933,8 @@ def write_output(model_path, model_commit, model_meta, args, names, ranked, stab
             rec["thin_window"] = thin_window_of[pid]
         if practice_of.get(pid):
             rec["practice"] = practice_of[pid]
+        if unofficial_of.get(pid):   # model/status_flags.py; a key nothing but the two report tables reads
+            rec[unofficial_flags.UNOFFICIAL_KEY] = unofficial_of[pid]
         return rec
 
     ranked_records = []
@@ -977,7 +984,8 @@ def write_output(model_path, model_commit, model_meta, args, names, ranked, stab
         "no_game_watch_list": no_game_records,
         "off_roster_watch_list": off_roster_records,
         "injury_watch_list": injury_records,
-        "injury_rule": {k: v for k, v in injury_rule.items() if k not in ("excluded", "practice", "season_designations")},
+        "injury_rule": {k: v for k, v in injury_rule.items()
+                        if k not in ("excluded", "practice", "season_designations", "report_status", "espn_raw")},
         "already_played_watch_list": already_played_records,
         "team_changed_watch_list": team_changed_records,
         "mixed_window_watch_list": mixed_window_records,
@@ -994,6 +1002,8 @@ def write_output(model_path, model_commit, model_meta, args, names, ranked, stab
                              "min_games": thin_window.THIN_WINDOW_MIN_GAMES, "display_only": True,
                              "n_flagged": sum(1 for v in thin_window_of.values() if v)},
     }
+    if unofficial_rule is not None:   # display only (model/status_flags.py)
+        output[unofficial_flags.RULE_KEY] = unofficial_rule
 
     json_out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(json_out_path, "w", encoding="utf-8") as f:
@@ -1355,6 +1365,13 @@ def main():
     if thin_window_of:
         print(f"[INFO] thin window (display only): {len(thin_window_of)} scored player(s) flagged")
     practice_of = {pid: p for pid, feat in stable if (p := (injury_rule.get("practice") or {}).get(pid))}
+    # "Unofficial game status" (model/status_flags.py): DISPLAY ONLY, from the sources this run already holds -- ESPN's
+    # snapshot and the official report (both in the designations record) and Yahoo's statuses (--yahoo-status).
+    unofficial_of = unofficial_flags.flags_for([pid for pid, _feat in stable], injury_rule, yahoo_of)
+    unofficial_rule = unofficial_flags.rule_summary(injury_rule, yahoo_of, unofficial_of)
+    if unofficial_of:
+        print(f"[INFO] unofficial game status (display only): {len(unofficial_of)} scored player(s) flagged -- "
+              + "; ".join(f"{names.get(p, p)}: {f['text']}" for p, f in list(unofficial_of.items())[:8]))
 
     print(f"[INFO] {len(stable)} stable candidates scored ({n_released_by_recency} of those released from "
           f"offseason suppression this week, having reached {MIN_PRIOR_GAMES}+ current-season games); "
@@ -1534,7 +1551,7 @@ def main():
                          n_via_production_only, n_via_draft_only, n_via_both, json_out_path,
                          mixed_window_records, yahoo_override_records, yahoo_status.summary(yahoo_rec), starter_back_of,
                          yahoo_roster_records, yahoo_roster_rule, thin_window_of, practice_of,
-                         [n for n in presence_notes if not n.startswith("downloaded ")])
+                         [n for n in presence_notes if not n.startswith("downloaded ")], unofficial_of, unofficial_rule)
 
     json_out_path = Path(args.json_out) if args.json_out else None
     run_pass(args.model, "PRODUCTION", json_out_path, baseline_production_path)

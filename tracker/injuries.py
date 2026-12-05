@@ -160,6 +160,8 @@ def resolve(season, week, as_of, max_age_hours, espn_status, fetch=fetch_nflvers
     got = fetch(season)
     out = {"source": "nflverse", "reason": None, "status": {}, "nflverse": None,
            "espn": espn_designations(espn_status) if espn_status else None,
+           # display only (model/status_flags.py): ESPN's own, unmapped statuses (ACTIVE, DAY_TO_DAY, INJURY_RESERVE, ...)
+           "espn_raw": dict(espn_status) if espn_status else None,
            "raw_bytes": got.get("raw_bytes") if got.get("ok") else None, "sha256": None,
            "last_modified": got.get("last_modified")}
     if not got.get("ok"):
@@ -232,13 +234,17 @@ def designations_record(inj, exclude, provided_by):
             "nflverse_last_modified": lm.isoformat() if hasattr(lm, "isoformat") else lm, "provided_by": provided_by,
             # display only (parse_practice): only from the nflverse file the rule itself used
             "practice": inj.get("practice") or {}, "game_status": inj.get("game_status"),
-            "season_designations": inj.get("season_designations")}
+            "season_designations": inj.get("season_designations"),
+            # display only (model/status_flags.py): the official report's every game status (Questionable included),
+            # only when it was the rule's source, and ESPN's raw statuses from the run's roster-% snapshot
+            "report_status": inj.get("nflverse") if inj["source"] == "nflverse" else None,
+            "espn_raw": inj.get("espn_raw")}
 
 
 def skipped_record(reason, exclude, provided_by):
     return {"source": "skipped", "reason": reason, "exclude": list(exclude), "excluded": {}, "nflverse_sha256": None,
             "nflverse_last_modified": None, "provided_by": provided_by, "practice": {}, "game_status": None,
-            "season_designations": None}
+            "season_designations": None, "report_status": None, "espn_raw": None}
 
 
 def write_designations(path, record):

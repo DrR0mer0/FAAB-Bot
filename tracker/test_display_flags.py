@@ -1,5 +1,6 @@
 """Tests for the display-only "thin window" flag (model/thin_window.py) and the practice report / game-status line
-(tracker/injuries.py parse_practice, model/score_week.py), both from 2026-11-12. From the repo root:
+(tracker/injuries.py parse_practice, model/score_week.py), both from 2026-11-12, and the "unofficial game status" flag
+(model/status_flags.py, from 2026-12-04). From the repo root:
 
     python -m unittest discover -s tracker -v
 
@@ -22,6 +23,7 @@ for d in ("model", "tracker", "data"):
 import injuries  # noqa: E402
 import league_availability  # noqa: E402
 import score_week  # noqa: E402
+import status_flags as sf  # noqa: E402
 import thin_window as tw  # noqa: E402
 
 NE_2026 = [(2026, w) for w in range(1, 10)]
@@ -157,6 +159,130 @@ class TestPracticeReport(unittest.TestCase):
                          ["- Game-status designations at generation time: not read (injury source: espn-fallback)"])
         self.assertEqual(score_week.game_status_line({"injury_rule": {"source": "nflverse"}}), [])   # an older file
         self.assertEqual(score_week.game_status_line({}), [])
+
+
+class TestUnofficialStatus(unittest.TestCase):
+    """ESPN or Yahoo more severe than the official report (2026 week 13 thu: Antonio Williams, Bam Knight, Kimani Vidal)."""
+
+    def test_williams_text_and_marker(self):
+        f = sf.flag(None, "DNP", espn="OUT", yahoo="O")
+        self.assertEqual(f["marker"], "ESPN Out")                              # a tie: ESPN first
+        self.assertEqual(f["text"], "ESPN Out, Yahoo O; official report: no game status yet (latest practice: DNP)")
+        self.assertEqual(sf.inline_marker({sf.UNOFFICIAL_KEY: f}), " *(ESPN Out)*")
+        self.assertEqual(sf.inline_marker({}), "")
+
+    def test_severity_ordering(self):
+        self.assertEqual([sf.SEVERITY[x] for x in ("none", "Questionable", "Doubtful", "Out", "reserve")], [0, 1, 2, 3, 4])
+        self.assertEqual(sf.flag("", None, espn="DOUBTFUL", yahoo="O")["marker"], "Yahoo O")        # Out > Doubtful
+        self.assertEqual(sf.flag("", None, espn="OUT", yahoo="IR")["marker"], "Yahoo IR")           # reserve > Out
+        self.assertEqual(sf.flag("", None, espn="INJURY_RESERVE", yahoo="O")["marker"], "ESPN IR")
+        self.assertEqual(sf.flag("Questionable", None, espn="OUT")["marker"], "ESPN Out")           # Out > Questionable
+        self.assertEqual(sf.flag("Doubtful", None, espn="OUT")["text"], "ESPN Out; official report: Doubtful")
+        self.assertEqual(sf.flag("", None, yahoo="SUSP")["level"], "reserve")
+
+    def test_day_to_day_counts_as_questionable(self):
+        self.assertEqual(sf.espn_level("DAY_TO_DAY"), "Questionable")
+        self.assertEqual(sf.flag("", None, espn="DAY_TO_DAY")["marker"], "ESPN Day-to-day")
+        self.assertIsNone(sf.flag("Questionable", None, espn="DAY_TO_DAY"))
+        self.assertIsNone(sf.flag("Questionable", None, yahoo="GTD"))
+
+    def test_no_flag_when_the_official_report_is_equal_or_worse(self):
+        self.assertIsNone(sf.flag("Doubtful", None, espn="DOUBTFUL", yahoo="D"))
+        self.assertIsNone(sf.flag("Out", None, espn="DOUBTFUL", yahoo="Q"))
+        self.assertIsNone(sf.flag("", None, espn="ACTIVE", yahoo=""))
+        self.assertIsNone(sf.flag("", None, yahoo="NA"))                     # a roster status, not a game status
+        self.assertIsNone(sf.flag("", None, espn="SOMETHING_NEW"))           # an unknown code counts as none
+        self.assertIsNone(sf.flag("", "DNP"))                                # nothing captured
+
+    def test_a_source_not_captured_is_left_out_of_the_line(self):
+        self.assertEqual(sf.flag("", "Limited", espn=None, yahoo="D")["text"],
+                         "Yahoo D; official report: no game status yet (latest practice: Limited)")
+        self.assertEqual(sf.flag("", None, espn="DOUBTFUL", yahoo=None)["text"],
+                         "ESPN Doubtful; official report: no game status yet")
+        self.assertEqual(sf.flag("", None, espn="OUT", yahoo="")["text"],    # captured, no status: shown as such
+                         "ESPN Out, Yahoo no status; official report: no game status yet")
+        rule = {"source": "nflverse", "report_status": {"q": "Questionable"}, "espn_raw": None,
+                "practice": {"w": {"status": "DNP"}}}
+        got = sf.flags_for(["w", "q", "x"], rule, {"w": "O", "q": "O"})      # ESPN not captured at all
+        self.assertEqual(set(got), {"w", "q"})
+        self.assertEqual(got["w"]["text"], "Yahoo O; official report: no game status yet (latest practice: DNP)")
+        self.assertEqual(sf.flags_for(["w"], dict(rule, source="espn-fallback"), {"w": "O"}), {})   # no official report
+        self.assertEqual(sf.flags_for(["w"], dict(rule, report_status=None), {"w": "O"}), {})
+        self.assertEqual(sf.flags_for(["w"], {"source": "skipped"}, {"w": "O"}), {})
+
+    def test_the_designations_record_carries_the_sources_and_the_json_leaves_them_out(self):
+        now = datetime(2026, 11, 12, 15, tzinfo=timezone.utc)
+        inj = injuries.resolve(2026, 10, now, 36, {"p1": "OUT", "p9": "ACTIVE"},
+                               fetch=lambda s: {"ok": True, "raw_bytes": REPORT, "last_modified": now})
+        rec = injuries.designations_record(inj, ["Out", "Doubtful"], "tracker")
+        self.assertEqual(rec["report_status"], {"p2": "Questionable", "p3": "Out"})
+        self.assertEqual(rec["espn_raw"], {"p1": "OUT", "p9": "ACTIVE"})
+        self.assertEqual(sf.flags_for(["p1", "p2", "p3"], rec, {})["p1"]["text"],
+                         "ESPN Out; official report: no game status yet (latest practice: Limited)")
+        self.assertEqual(injuries.skipped_record("x", ["Out"], "t")["report_status"], None)
+
+    def test_display_only_marker_section_and_json(self):
+        feats = {"w": {"_pos": "RB", "_team": "WAS"}, "p2": {"_pos": "WR", "_team": "KC"}}
+        ranked = [(("p2", feats["p2"]), 0.9), (("w", feats["w"]), 0.4)]
+        rule = {"source": "nflverse", "exclude": ["Out", "Doubtful"], "excluded": {}, "report_status": {},
+                "espn_raw": {"w": "OUT", "p2": "ACTIVE"}, "practice": {"w": {"status": "DNP", "injury": "Knee",
+                                                                              "game_status": ""}}}
+        flags = sf.flags_for(["w", "p2"], rule, {"w": "O", "p2": ""})
+        self.assertEqual(set(flags), {"w"})
+        outs = []
+        for unofficial in ({}, flags):
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / "2026_week13.json"
+                score_week.write_output("m.joblib", None, None, SimpleNamespace(season=2026, week=13),
+                                        {"w": "Antonio Williams", "p2": "Two"}, ranked, list(feats.items()), [0.4, 0.9],
+                                        2, 2, 0, [], [], [], [], [], [], [], rule, 0, 0, 0, path, [], [], {}, {}, (), None,
+                                        {}, unofficial_of=unofficial,
+                                        unofficial_rule=sf.rule_summary(rule, {"w": "O"}, unofficial))
+                outs.append((json.loads(path.read_text(encoding="utf-8")), path.with_suffix(".md").read_text(encoding="utf-8")))
+        (plain, plain_md), (flagged, md) = outs
+
+        def strip(o):
+            o = json.loads(json.dumps(o))
+            o.pop("generated_at")
+            o.pop(sf.RULE_KEY)
+            for r in o["top"] + o["scored_pool"]:
+                r.pop(sf.UNOFFICIAL_KEY, None)
+            return o
+        self.assertEqual(strip(plain), strip(flagged))                     # everything else byte-for-byte the same
+        self.assertNotIn("report_status", flagged["injury_rule"])          # the sources stay out of the JSON
+        self.assertNotIn("espn_raw", flagged["injury_rule"])
+        self.assertEqual(flagged[sf.RULE_KEY], {"display_only": True, "n_flagged": 1, "official": "nflverse",
+                                                "espn": True, "yahoo": True})
+        self.assertIn("| 2 | Antonio Williams *(ESPN Out)* | RB | WAS | 0.4000 |", md)
+        self.assertIn("| 1 | Two | WR | KC | 0.9000 |", md)
+        self.assertIn(sf.TITLE, md)
+        self.assertIn(sf.NOTE, md)
+        self.assertIn("- Antonio Williams (#2): ESPN Out, Yahoo O; official report: no game status yet (latest practice: DNP)",
+                      md)
+        self.assertNotIn("Unofficial", plain_md)
+        view = {"status": "ok", "by_player": {"w": {"status": "FA", "waiver_date": None}}, "n_matched": 1, "n_available": 1}
+        rows = [dict(r, rank=rank) for rank, r in enumerate(flagged["scored_pool"], start=1)]
+        text = league_availability.render_section(view, rows, 25, datetime(2026, 12, 3, 15, tzinfo=timezone.utc))
+        self.assertIn("| 2 | Antonio Williams *(ESPN Out)* | RB | WAS | 0.4000 | Free agent |", text)
+        self.assertIn(sf.LEAGUE_NOTE, text)
+        self.assertIn("- Antonio Williams (#2): ESPN Out, Yahoo O; official report:", text)
+
+    def test_league_section_constants_match_the_module(self):
+        self.assertEqual(league_availability.UNOFFICIAL_KEY, sf.UNOFFICIAL_KEY)
+        self.assertEqual(league_availability.UNOFFICIAL_NOTE, sf.LEAGUE_NOTE)
+
+    def test_no_tracker_scoring_or_evaluation_code_reads_the_new_keys(self):
+        allowed = {"model/status_flags.py", "model/score_week.py", "tracker/league_availability.py"}
+        hits = set()
+        for path in REPO_ROOT.rglob("*.py"):
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            if rel.startswith("legacy/") or path.name.startswith("test_") or path.name.endswith("_test.py"):
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if any(k in text for k in (sf.UNOFFICIAL_KEY, sf.RULE_KEY, "import status_flags")):
+                hits.add(rel)
+        self.assertEqual(hits - allowed, set())
+        self.assertIn("model/status_flags.py", hits)
 
 
 if __name__ == "__main__":

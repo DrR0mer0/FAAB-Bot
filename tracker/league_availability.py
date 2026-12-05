@@ -300,6 +300,15 @@ def run_record(view, raw_file, top_n, n_pool, n_pool_available):
 SECTION_TITLE = "## Available in my league"
 STARTER_BACK_MARK = " *(starter back)*"     # the same marker as score_week.py's main table
 THIN_WINDOW_MARK = " *(thin window)*"       # likewise (model/thin_window.py)
+# model/status_flags.py's record key, marker and per-section note (kept in step by test_display_flags.py)
+UNOFFICIAL_KEY = "unofficial_status"
+UNOFFICIAL_NOTE = ("_Unofficial game status (ESPN or Yahoo more severe than the official report; see the main report's "
+                   "section):_")
+
+
+def unofficial_mark(r):
+    f = r.get(UNOFFICIAL_KEY)
+    return f" *({f['marker']})*" if f else ""
 
 
 def render_section(view, ranked, top_n, taken_at):
@@ -326,7 +335,7 @@ def render_section(view, ranked, top_n, taken_at):
         a = avail[r["player_id"]]
         status = STATUS_LABEL[a["status"]] + (f" ({a['waiver_date']})" if a["status"] == "W" and a["waiver_date"] else "")
         name = (r["name"] + (STARTER_BACK_MARK if r.get("starter_back") else "")
-                + (THIN_WINDOW_MARK if r.get("thin_window") else ""))
+                + (THIN_WINDOW_MARK if r.get("thin_window") else "") + unofficial_mark(r))
         lines.append(f"| {r['rank']} | {name} | {r['pos']} | {r['team']} | {r['score']:.4f} | {status} |")
     back = [r for r in mine[:top_n] if r.get("starter_back")]
     if back:   # display only, from the prediction JSON (model/starter_back.py)
@@ -336,4 +345,7 @@ def render_section(view, ranked, top_n, taken_at):
         lines += ["", "_Thin window (he missed most of his team's recent games, so the games his score is built on reach "
                       "further back; see the main report's section):_"]
         lines += [f"- {r['name']} (#{r['rank']}): {r['thin_window']['text']}" for r in thin]
+    unofficial = [r for r in mine[:top_n] if r.get(UNOFFICIAL_KEY)]
+    if unofficial:   # display only, from the prediction JSON (model/status_flags.py)
+        lines += ["", UNOFFICIAL_NOTE] + [f"- {r['name']} (#{r['rank']}): {r[UNOFFICIAL_KEY]['text']}" for r in unofficial]
     return "\n".join(lines) + "\n"
