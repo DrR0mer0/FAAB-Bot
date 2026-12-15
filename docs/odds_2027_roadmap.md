@@ -56,6 +56,10 @@ Ordered roughly by dependency. Each one names its source and its status.
   - **Reserve sources held at both slots:** every row flagged by roster `RES`, Yahoo `IR` or ESPN `INJURY_RESERVE` sat, 292 of 292.
   - **Yahoo clearing `NA` at Sunday works as an elevation signal for practice-squad players:** DEV + `NA` sat 75 of 76 at `sun` runs, while DEV players without Yahoo NA (no status or Yahoo O) played 12 of 19. At Thursday nothing shows it yet (DEV + `NA` played 21 of 99).
 
+- **Evidence from the 2026 season summary** (`tracker/reports/2026_season_summary.md` as of the week-13 report (commit `9e39d65`, 2026-12-08); Observation only: 10 weeks, overlapping intervals, and partly non-pre-registered sections. These are leads for pre-registered tests, not results.):
+  - **Late-week news doesn't move the model.** Top-10 spike hits, Thursday run vs Sunday run, weeks 5–13: production +1 (20 → 21 of 90), shadow 0 (24 → 24), dart +0.7, snap-share heuristic +4 (14 → 18). The model has no input that reacts to a teammate's absence, while a usage ranking gains once injured players leave the pool. Expected vacated share (part 2) is the missing input.
+  - **It can't tell a backup from this week's starter.** The week-13 candidate top 25 held five backup QBs (McKee, Rattler, Bagent, Rudolph, Sanders), several on thin, stale windows; shadow's top 25 had 3 non-players. The starter rule v2 (QB by pass-attempt share, recency limit) belongs in the model's inputs, not only in this layer.
+
 ### B. Walk-forward backtest infrastructure
 
 - **Source:** Backlog "Tracker phase 2 (backtest)".
@@ -92,6 +96,9 @@ Ordered roughly by dependency. Each one names its source and its status.
   - (d) the tracker's trend observations are its live check.
 - **Status:** not started.
 
+- **Evidence from the 2026 season summary** (`tracker/reports/2026_season_summary.md` as of the week-13 report (commit `9e39d65`, 2026-12-08); Observation only: 10 weeks, overlapping intervals, and partly non-pre-registered sections. These are leads for pre-registered tests, not results.):
+  - **It catches breakouts, then regresses.** Multi-week payoff, all players top 10, weeks 4–10: production 19% (11 of 58) and shadow 23% (13 of 57), against 7% for dart. That's about 3x chance, yet mean lift is negative (−0.22 and −0.77 pts/game). A spike-trained model picks some players at a local peak. A trend target should reward the ones whose rise lasts.
+
 ### E. Opportunity / efficiency split, plus a league scoring layer
 
 - **Source:** user's v3 idea (Oct–Nov 2026), renamed here.
@@ -107,7 +114,12 @@ Ordered roughly by dependency. Each one names its source and its status.
   - How the parts recombine into a breakout ranking or probability.
   - The pre-registered metric.
   - Whether it replaces the single model or runs as a separate arm against it.
+- **Evidence from the 2026 season summary** (`tracker/reports/2026_season_summary.md` as of the week-13 report (commit `9e39d65`, 2026-12-08); Observation only: 10 weeks, overlapping intervals, and partly non-pre-registered sections. These are leads for pre-registered tests, not results.):
+  - **Its sleeper picks lose playing time afterward.** Snap-share role growth, under-50%-owned top 10, weeks 4–11: production 10% (6 of 61), the same as dart (10%, 52nd percentile), with a mean change of −8.3 snap-share points. Shadow did 12% (−5.9 points). The snap-share heuristic (17%) and last week's points (15%) both did better. In the sleeper pool, O.D.D.S. tends to pick spikes not backed by a growing role (a touchdown, a big play, a fill-in week). This is the clearest case for separating opportunity from efficiency.
+  - **More features didn't help; different ones might.** Shadow (10 features) has led production (13) on most measures this season. The gaps above are about opportunity and context, not more box-score stats.
+  - **A strength to protect:** O.D.D.S. finds players before the crowd. 30% of shadow's top-10 picks (6 of 20) crossed 50% ESPN ownership within 14 days, against 3% for dart, and 41% of its top 25 (16 of 39) were added by a team in the user's league (dart 10%). Whatever replaces the single model should be checked against this as well as against hit rates.
 - **Feature ideas** (idea only, nothing built):
+  - **Recency of evidence:** how many of the team's last 3 games his trailing window actually covers. Today it's only a display note (`model/thin_window.py`); the week-13 backup-QB cases suggest the model needs it as an input.
   - **Elevation count** as a possible breakout-trend signal: a practice-squad player who keeps getting elevated is gaining a role. A player gets 3 standard elevations a season, and a 4th game requires signing him. The weekly roster can't yet separate an elevation from a signing (both show as `ACT`); step 2b records a rough count ("active weeks since the practice squad").
 - **Status:** idea only.
 
@@ -138,6 +150,69 @@ Ordered roughly by dependency. Each one names its source and its status.
 - **Data on hand** (2026-11-30): 213 resolved O.D.D.S. flags with 24 holds is too few to fit a model on picks alone. Stage 2 depends on B.
 - **Status:** design only.
 
+- **Evidence from the 2026 season summary:** the same pattern as D. Flags beat chance on multi-week payoff, but most picks fade (negative mean lift). That gap, between "flagged" and "flagged and lasted", is what Trust is meant to measure. (`tracker/reports/2026_season_summary.md` as of the week-13 report (commit `9e39d65`, 2026-12-08); Observation only: 10 weeks, overlapping intervals, and partly non-pre-registered sections. These are leads for pre-registered tests, not results.)
+
+### G. Trade engine: packages other managers will accept
+
+- **Source:** chat, 2026-12-13.
+- **The problem:** only about 4–5 trades went through in the league all of 2026. The user's read: managers overvalue their own players and undervalue what comes back. A value chart that calls an offer "fair" doesn't get it accepted. Example of a rejected offer: C. McCaffrey + D. Henry for K. Walker.
+- **Goal:** for each other team, draft 2–3 offers ranked by (chance they accept) × (what the user gains), each with plain-language reasons the user can put in Yahoo's trade note. The user sends offers himself; the engine never proposes on its own.
+- **Timing:** the 2026 deadline (Nov 28) has passed. Aim to have it working by about 2027 week 3, when rosters and needs are clear.
+
+**What Yahoo gives us**
+
+- Already fetched by `league/league_data.py`: completed trades (`lg_transactions` with `trader_team_id` / `tradee_team_id`, players in `lg_transaction_players`), `number_of_trades` per team, every roster, weekly lineups, FAAB balances.
+- **To check:**
+  - Whether the API returns rejected or pending trades. Yahoo's site lists rejected trades in the league transactions page, but `league_data.py` notes the API returned only successful transactions. Try the `types=trade` filter and the team-level `pending_trade` type.
+  - The API can propose, accept and reject trades (`pending_trade` transactions). Read-only use is enough for now.
+  - Yahoo allows two-team trades only.
+
+**Core idea: value it from the other side**
+
+1. **Marginal lineup value.** What a trade is worth to a team is the change in its expected best starting lineup, rest of season with extra weight on playoff weeks 15–17, not the sum of player values. Bench players a team can't start are worth little to it. Reuses the start/sit simulation and, later, E's league layer.
+2. **The roster cost of a 2-for-1.** With 4 bench spots and IR, taking two players for one forces the other manager to drop someone. Price that: the value of the player he'd cut, against waiver replacement level. The McCaffrey + Henry offer asked for exactly that.
+3. **Need and surplus map, per team.** Lineup slots filled below replacement level, bye and injury holes ahead, and depth sitting on the bench. A good package moves our surplus into their hole and theirs into ours.
+4. **Perception vs. our model.** Managers judge by name, draft price and recent points; we can judge by role. Sell players whose points ran ahead of their role (the 2026 tracker shows most O.D.D.S. flags fade after a spike); buy players with a growing role and quiet box scores (E's opportunity model). This is where the edge is.
+5. **Endowment discount ("crowd model").** An offer has to beat the other manager's inflated view of his own players. Start with one flat hurdle (the receiver's marginal gain must clear X%), then a per-manager adjustment from behavior: how long he holds underperformers, how he bids FAAB, whether he has ever traded. Inactive managers (full $100 FAAB, no moves) get no offers.
+6. **League context.** Contenders vs. teams out of the playoff race, and each team's upcoming schedule and byes.
+
+**Data on acceptance**
+
+- 4–5 trades a season is far too few to fit anything. Rules first, written down, with fixed weights.
+- Log every offer the user sends: date, players each way, the engine's scores, the outcome (accepted, rejected, countered, expired) and any reply. That log is the only acceptance data we'll get for the user's own offers.
+
+- **Depends on:** weekly projections (exist now); E's league layer improves it later.
+- **The league is redraft** (user, 2026-12-13): no keepers, so a trade is valued on rest of season only. Teams out of the race have no future value to play for, and they may simply stop trading.
+- **Status:** idea only.
+
+### H. League configurations (cross-cutting)
+
+- **Source:** chat, 2026-12-13. The league voted on adding an IDP slot in 2026 and it failed, but settings may change. The long-term goal is league-agnostic anyway. So plan from the start for the most common configurations, not just this league's.
+- **Rule:** no code path assumes this league's settings. Slots, scoring, bench size and format come from the league's settings snapshot, and every consumer (start/sit, G's trade values, E's league layer, the newsletter) reads them from there.
+
+**What already works** (read 2026-12-13):
+
+- `league_data.py` stores roster slots (`lg_roster_slots`) and scoring rules (`lg_scoring_rules`) from Yahoo settings.
+- `startsit/lineup_sim.py` handles any slot whose eligible positions are listed, including Yahoo flex shorthand (`W/R/T`, `W/R`, `W/T`) and superflex (`Q/W/R/T`). `build_week.py` reads slots from the settings snapshot, and a slot it doesn't recognize is placed last in order instead of failing.
+
+**Coverage tiers**
+
+| Tier | Configuration | What's needed |
+|---|---|---|
+| 1, should already work; prove it with fixtures | Scoring: standard, half and full PPR, 4 or 6 pt pass TDs, yardage and long-TD bonuses. Lineups: 1QB, 2QB, superflex, 3 WR, a second flex. Bench size and IR count | A test week for each, so the parts that assume this league's settings get caught. G's 2-for-1 roster cost reads bench size from settings |
+| 2, likely to come up | **K and DEF** slots (default in most Yahoo and ESPN leagues). **TE premium** (extra points per TE catch) | Simple K/DEF projections, e.g. from team scoring and betting lines; no O.D.D.S. model. Check whether the scoring layer can apply a rule to one position only |
+| 3, plan the hooks, build if adopted | **IDP**: individual slots (DL, LB, DB) or a single defender flex (`D`); tackles, sacks, INTs, forced fumbles, passes defended | Defensive stats ingest (nflverse has defensive player stats; check the columns); a map from Yahoo IDP slots to player positions (DE/DT → DL, CB/S → DB); IDP scoring rules in the scoring layer; projections. A breakout model for IDP is its own project |
+| Format | **Redraft** (this league), **keeper**, **dynasty** | A valuation-horizon setting: rest of season for redraft; next season and beyond for keeper/dynasty. Only the redraft path gets built now |
+| Platform | Yahoo now; **Sleeper** (popular, open read API) and **ESPN** later | One adapter per platform that fills the same `lg_*` tables, so nothing downstream changes |
+
+**Known assumptions to fix:**
+
+- `FLEX_LETTERS` in `lineup_sim.py` knows only Q/W/R/T, with no IDP groups.
+- `SLOT_ORDER` in `build_week.py` has no IDP slot names.
+- The O.D.D.S. pool is QB/RB/WR/TE only. That's fine, but reports should say so when a league has other slots.
+
+- **Status:** idea only. First step: canonical test configs (this league; 1QB full PPR with K/DEF; superflex; one IDP league), run through `build_week.py` and `lineup_sim.py`.
+
 ## 4. Suggested order
 
 1. **A** (in season): pre-register, then run the read-only join of 2026 status snapshots with who played.
@@ -147,6 +222,8 @@ Ordered roughly by dependency. Each one names its source and its status.
 5. **E** built and tested against the C+D model.
 6. **F stage 2** trained on B's backtests and tested on 2026.
 7. **2027 season:** ODDS.2027 runs live alongside the 2026 winner, with Trust displayed.
+8. **G** (trade engine) can be built in the offseason on current projections, independent of B–F, and ready by about 2027 week 3. First step: check what trade data the Yahoo API returns.
+9. **H** (league configurations): add the tier-1 test configs early, before G and E build on settings. Tier 2 before the 2027 season; tier 3 only if the league adopts IDP.
 
 ## 5. Open questions for the user
 
@@ -154,6 +231,7 @@ Ordered roughly by dependency. Each one names its source and its status.
 - **Breakout label:** payoff (points), role growth (snaps/targets), or both as separate targets?
 - **Primary pool:** should ODDS.2027 be judged mainly on the under-50%-rostered pool (`u50`), since waiver adds are the point?
 - **E's role:** replace the single model, or run as an arm against it?
+- ~~**G (trades):** keepers, dynasty or redraft?~~ Answered 2026-12-13: redraft (see G).
 
 ## Change log
 
@@ -162,3 +240,6 @@ Ordered roughly by dependency. Each one names its source and its status.
 - 2026-12-02: workstream A step 2 pre-registered (`docs/availability_layer_step2_plan.md`, with Amendments 1 and 2) and fitted (`evaluation/availability_rules_2026.py`, `evaluation/results/availability_rules_fit.json`); status line updated.
 - 2026-12-04: workstream A step 2b pre-registered (`docs/availability_layer_step2b_plan.md`, with Amendments 1 and 2) and fitted (`evaluation/availability_ps_rule_2026.py`, `evaluation/results/availability_ps_fit.json`); status line, "Findings for step 3" note and E's "elevation count" idea added.
 - 2026-12-04: step 2b: Test D decided per information state, Amendment 3 (`docs/availability_layer_step2b_plan.md`; D-Thu and D-Sun, each with the Brier and 90% bootstrap bar; the fit is unchanged).
+- 2026-12-08: evidence notes from the 2026 season summary (week-13 report, `9e39d65`) added under workstreams A, D, E and F, plus a recency feature idea under E. From a claude.ai chat.
+- 2026-12-13: workstream G (trade engine) added, with an order item and an open question. From a claude.ai chat.
+- 2026-12-13: G's open question answered (redraft); workstream H (league configurations: coverage tiers, IDP hooks, platform adapters) added, with an order item. From a claude.ai chat.
