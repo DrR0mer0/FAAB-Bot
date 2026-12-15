@@ -25,6 +25,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "data"))
 from team_crosswalk import norm_team  # noqa: E402
 
+import model_roles  # noqa: E402 -- O.D.D.S. rows are keyed by model, not role (decision 17)
+
 # A bootstrap over fewer weeks than this is a zero-width or meaningless interval; show the point estimate only.
 MIN_WEEKS_FOR_CI = 3
 HEADLINE_K = 10   # the headline pick set; the Thu-vs-Sun line is about its spike hits
@@ -56,6 +58,42 @@ KNOWN_CAVEATS = [
     "column for it, so it is the one league rule this tracker does not apply; in weeks 1-5 it accounted for the only 2 of 675 "
     "rostered player-weeks where the tracker's points differed from Yahoo's own.",
 ]
+ROLE_SWAP_CAVEAT = ("**O.D.D.S. rows are per model, not per role** (decision 17, docs/tracker_handoff.md): from 2026 week 15 the "
+                    "10-feature model is production and the 13-feature model the shadow. Each model's row adds up its own picks "
+                    "across that change, and its label says which role it held in which weeks. The dart draws still copy each "
+                    "run's production position mix, as pre-registered, so from week 15 they copy the 10-feature model's.")
+
+
+def model_labels(con, runs):
+    """MODEL_LABELS -- unless a run in `runs` (tr_runs rows) swapped the O.D.D.S. roles: then each O.D.D.S. row, which
+    run_results keys by model (model_roles), is labelled with its model and the role it held in which weeks."""
+    commits = model_roles.model_commits()
+    held, any_swap = {key: {} for key in model_roles.ROLES}, False
+    for r in runs:
+        sw = model_roles.run_swapped(con, r["run_id"], commits)
+        any_swap = any_swap or sw
+        for role in model_roles.ROLES:
+            held[model_roles.model_key(role, sw)].setdefault(model_roles.ROLE_WORD[role], set()).add(r["week"])
+    labels = dict(MODEL_LABELS)
+    if any_swap:
+        for key in model_roles.ROLES:
+            parts = sorted(held[key].items(), key=lambda kv: min(kv[1]))
+            labels[key] = (f"{odds_word(key, labels=None)} ("
+                           + "; ".join(f"{role} {model_roles.weeks_phrase(w)}" for role, w in parts) + ")")
+    return labels
+
+
+def odds_word(key, labels):
+    """How the plain-English lines name an O.D.D.S. model: 'O.D.D.S.' while the roles never swapped (labels unchanged),
+    else 'O.D.D.S. 13-feature' / 'O.D.D.S. 10-feature'."""
+    if labels is not None and all(labels[k] == MODEL_LABELS[k] for k in model_roles.ROLES):
+        return "O.D.D.S."
+    words = model_roles.feature_words()
+    return f"O.D.D.S. {words.get(model_roles.model_commits().get(key), 'model')}"
+
+
+def role_swap_caveat(labels):
+    return [] if all(labels[k] == MODEL_LABELS[k] for k in model_roles.ROLES) else [ROLE_SWAP_CAVEAT]
 
 
 def pick_set_name(scope, k):
@@ -297,18 +335,21 @@ def scored_weeks(con, season):
 
 
 def run_results(con, scoring_id, run_id):
+    """(results, percentiles) of one run, keyed by MODEL: in a run that swapped the O.D.D.S. roles (decision 17) the
+    odds_prod and odds_shadow rows trade keys, so a key is always the same model (model_roles)."""
+    sw = model_roles.run_swapped(con, run_id)
     res = {}
     for r in con.execute("SELECT model_name, pick_set, n_picks, n_played, top24_hits, spike_hits, total_points, n_draws "
                          "FROM tr_run_results WHERE scoring_id=? AND run_id=?", (scoring_id, run_id)):
-        res[(r["model_name"], r["pick_set"])] = dict(r)
+        res[(model_roles.model_key(r["model_name"], sw), r["pick_set"])] = dict(r)
     pct = {}
     for r in con.execute("SELECT model_name, pick_set, metric, percentile, dart_mean FROM tr_percentiles "
                          "WHERE scoring_id=? AND run_id=?", (scoring_id, run_id)):
-        pct[(r["model_name"], r["pick_set"], r["metric"])] = r["percentile"]
+        pct[(model_roles.model_key(r["model_name"], sw), r["pick_set"], r["metric"])] = r["percentile"]
     return res, pct
 
 
-def _scoreboard_table(res, pct, scope, k):
+def _scoreboard_table(res, pct, scope, k, labels=MODEL_LABELS):
     ps = pick_set_name(scope, k)
     lines = ["| Model | Top-24 finish | Spike week | Points | Dart pctile (top-24) | Dart pctile (spike) |",
              "|---|---:|---:|---:|---:|---:|"]
@@ -318,7 +359,7 @@ def _scoreboard_table(res, pct, scope, k):
         if not r:
             continue
         any_row = True
-        label = MODEL_LABELS[m].replace("N", str(r["n_draws"])) if m == "dart" and r.get("n_draws") else MODEL_LABELS[m]
+        label = labels[m].replace("N", str(r["n_draws"])) if m == "dart" and r.get("n_draws") else labels[m]
         show_pct = m not in ("dart",)
         lines.append(f"| {label} | {fmt_hits(r['top24_hits'], r['n_picks'])} | {fmt_hits(r['spike_hits'], r['n_picks'])} "
                      f"| {r['total_points']:.1f} | "
@@ -370,6 +411,7 @@ def build_weekly_report(con, season, week, stats_notes=None):
     runs = con.execute("SELECT * FROM tr_runs WHERE season=? AND week=? ORDER BY run_timestamp", (season, week)).fetchall()
     ks = sorted({int(r[0].split("_k")[1]) for r in con.execute(
         "SELECT DISTINCT pick_set FROM tr_run_results WHERE scoring_id=?", (sid,))})
+    labels = model_labels(con, runs)
     out = [f"# O.D.D.S. vs the baselines -- {season} Week {week}", "",
            f"_Scored {sc['scored_at'][:16].replace('T', ' ')} UTC; hit definition `{sc['hit_config_hash'][:10]}`._", "",
            f"_Week {week}'s breakout-trend windows (observation only) resolve after week {week + 3} at the latest (role growth "
@@ -382,7 +424,7 @@ def build_weekly_report(con, season, week, stats_notes=None):
         for run in runs:
             res, pct = run_results(con, sc["scoring_id"], run["run_id"])
             for k in ks:
-                tbl = _scoreboard_table(res, pct, scope, k)
+                tbl = _scoreboard_table(res, pct, scope, k, labels)
                 if tbl is None:
                     continue
                 if not wrote and scope == "u50":
@@ -393,7 +435,7 @@ def build_weekly_report(con, season, week, stats_notes=None):
                 out += [f"### Top {k} -- {run['run_slot']} run ({run['run_timestamp'][:16].replace('T', ' ')} UTC)", ""] + tbl + [""]
         if not wrote:
             out += ["_No results for this section (no roster-% was available when the run was logged)._", ""]
-    out += ["## Caveats", ""] + [f"- {c}" for c in KNOWN_CAVEATS + pool_rule_notes(runs) + no_game_notes(con, runs)
+    out += ["## Caveats", ""] + [f"- {c}" for c in KNOWN_CAVEATS + role_swap_caveat(labels) + pool_rule_notes(runs) + no_game_notes(con, runs)
                                  + off_roster_notes(runs) + ownership_notes(con, runs) + scoring_notes(season, [week])] + [""]
     return "\n".join(out)
 
@@ -409,12 +451,13 @@ def _slot_run(con, season, week, slot):
     return r[0] if r else None
 
 
-def _season_tables(per_week, weeks, ks, B, seed, level="##", suffix=""):
+def _season_tables(per_week, weeks, ks, B, seed, level="##", suffix="", labels=MODEL_LABELS):
     """The season-to-date tables for ONE choice of run per week. per_week:
     {week: (results, percentiles)} as run_results gives them. -> (lines,
     notes); a note is (scope, k, metric name, number of weeks, O.D.D.S.-minus-
-    dart estimate with its interval). `level` is the heading level of a scope,
-    `suffix` is appended to its title."""
+    dart estimate with its interval, model key). `level` is the heading level of
+    a scope, `suffix` is appended to its title. Notes cover the 13-feature model
+    (odds_prod), and the 10-feature model too once the roles have swapped."""
     out, notes = [], []
     for scope in ("all", "u50"):
         out += [f"{level} {SCOPE_TITLES[scope]}{suffix}", ""]
@@ -456,13 +499,15 @@ def _season_tables(per_week, weeks, ks, B, seed, level="##", suffix=""):
                         return f"{e[0]:.0f}% (CI needs {MIN_WEEKS_FOR_CI}+ weeks)"
                     return f"{e[0]:.0f}% ({e[1]:.0f}-{e[2]:.0f})"
 
-                out.append(f"| {MODEL_LABELS[m].replace('N ', '')} | {ci(et)} | {ci(es)} | {pci('top24_hits')} | {pci('spike_hits')} |")
+                out.append(f"| {labels[m].replace('N ', '')} | {ci(et)} | {ci(es)} | {pci('top24_hits')} | {pci('spike_hits')} |")
             out.append("")
-            if "odds_prod" in series and "dart" in series:
-                for idx, name in ((0, "top-24 finish"), (1, "spike week")):
-                    e = bootstrap_diff_ci(series["odds_prod"][idx], series["odds_prod"][2], series["dart"][idx],
-                                          series["dart"][2], B, seed + 3 + idx)
-                    notes.append((scope, k, name, len(wk), e))
+            swapped = role_swap_caveat(labels) != []
+            for key in (model_roles.ROLES if swapped else ("odds_prod",)):
+                if key in series and "dart" in series:
+                    for idx, name in ((0, "top-24 finish"), (1, "spike week")):
+                        e = bootstrap_diff_ci(series[key][idx], series[key][2], series["dart"][idx],
+                                              series["dart"][2], B, seed + 3 + idx)
+                        notes.append((scope, k, name, len(wk), e, key))
     return out, notes
 
 
@@ -470,7 +515,7 @@ def _fmt_count(x):
     return f"{x:.0f}" if abs(x - round(x)) < 1e-9 else f"{x:.1f}"
 
 
-def thu_vs_sun_lines(thu, sun):
+def thu_vs_sun_lines(thu, sun, labels=MODEL_LABELS):
     """The "Thu vs Sun" lines: for each model, its top-10 spike hits among all
     eligible players summed over the weeks that have BOTH a thu and a sun run,
     and the difference (Sunday minus Thursday). thu / sun: {week: results} for
@@ -493,7 +538,7 @@ def thu_vs_sun_lines(thu, sun):
         nt, ns = sum(a["n_picks"] for a, _ in rows), sum(b["n_picks"] for _, b in rows)
         diff = s_ - t
         shown = "0" if abs(diff) < 1e-9 else f"{diff:+.0f}" if abs(diff - round(diff)) < 1e-9 else f"{diff:+.1f}"
-        out.append(f"- {MODEL_LABELS[m].replace('N ', '')}: thu {_fmt_count(t)}/{_fmt_count(nt)}, sun {_fmt_count(s_)}/{_fmt_count(ns)} "
+        out.append(f"- {labels[m].replace('N ', '')}: thu {_fmt_count(t)}/{_fmt_count(nt)}, sun {_fmt_count(s_)}/{_fmt_count(ns)} "
                    f"-- **{shown}**")
     return out + [""]
 
@@ -530,7 +575,8 @@ def build_season_report(con, season, report_cfg, stats_notes=None, trend=None):
         out += [f"> **Warning:** these weeks were scored under {len(hashes)} different hit definitions "
                 f"({', '.join(h[:8] for h in sorted(hashes))}); cumulative numbers mix definitions.", ""]
 
-    tables, notes = _season_tables(per_week, weeks, ks, B, seed)
+    labels = model_labels(con, used_runs)
+    tables, notes = _season_tables(per_week, weeks, ks, B, seed, labels=labels)
     out += tables
     out += ["## Plain-English read", ""]
     if not notes:
@@ -544,10 +590,10 @@ def build_season_report(con, season, report_cfg, stats_notes=None, trend=None):
             out += [f"**Too early to call a winner.** Only {n_weeks} scored week(s) so far, and {intervals}. "
                     f"Read every number as a first look, not a verdict; we'd want at least {min_weeks} weeks before "
                     "saying whether O.D.D.S. is better than chance."]
-        for scope, k, name, n, (est, lo, hi) in notes:
+        for scope, k, name, n, (est, lo, hi), key in notes:
             if est is None:
                 continue
-            head = f"- {SCOPE_TITLES[scope]}, top {k}, {name}: O.D.D.S. minus dart = {100 * est:+.1f} points"
+            head = f"- {SCOPE_TITLES[scope]}, top {k}, {name}: {odds_word(key, labels)} minus dart = {100 * est:+.1f} points"
             if n < MIN_WEEKS_FOR_CI:   # an interval over one or two weeks is a resample of one or two numbers: print neither it nor a verdict
                 out.append(f"{head} over {n} week(s) (no interval or verdict until {MIN_WEEKS_FOR_CI}+ weeks).")
                 continue
@@ -564,14 +610,16 @@ def build_season_report(con, season, report_cfg, stats_notes=None, trend=None):
             + (f"; no `sun` run, left out: {', '.join(str(w) for w in left_out)}" if left_out and sun_week else "")
             + ". It is printed every week, whichever of the two looks better._", ""]
     if sun_week:
-        out += _season_tables(sun_week, sorted(sun_week), ks, B, seed, level="###", suffix=" -- Sunday runs")[0]
+        out += _season_tables(sun_week, sorted(sun_week), ks, B, seed, level="###", suffix=" -- Sunday runs",
+                              labels=model_labels(con, sun_runs))[0]
     else:
         out += ["_No scored week has a `sun` run yet._", ""]
-    out += thu_vs_sun_lines(thu_res, sun_res)
+    out += thu_vs_sun_lines(thu_res, sun_res, model_labels(con, [r for r in used_runs if r["week"] in thu_res]))
 
-    crowd = build_trend_section(con, season, *trend) if trend else build_crowd_section(con, season)
+    crowd = build_trend_section(con, season, *trend, runs=used_runs) if trend else build_crowd_section(con, season)
     noted = used_runs + [r for r in sun_runs if r["run_id"] not in {u["run_id"] for u in used_runs}]
-    out += crowd + ["", "## Caveats", ""] + [f"- {c}" for c in KNOWN_CAVEATS + pool_rule_notes(noted) + no_game_notes(con, noted)
+    out += crowd + ["", "## Caveats", ""] + [f"- {c}" for c in KNOWN_CAVEATS + role_swap_caveat(model_labels(con, noted))
+                                                    + pool_rule_notes(noted) + no_game_notes(con, noted)
                                                     + off_roster_notes(noted) + ownership_notes(con, noted)
                                                     + sleeper_pool_lines(con, noted, only_if_unknown=True)
                                                     + scoring_notes(season, {r["week"] for r in noted})] + [""]
@@ -593,7 +641,7 @@ def fmt_rate(r):
     return "-" if r is None else f"{100 * r:.0f}%"
 
 
-def build_trend_section(con, season, cfg, pending_rows):
+def build_trend_section(con, season, cfg, pending_rows, runs=None):
     """The breakout-trend observations (trends.py), after the Sunday section: never part of the official record."""
     import trends
     t = cfg["trend"]
@@ -615,11 +663,12 @@ def build_trend_section(con, season, cfg, pending_rows):
         out.append("")
         if not table:
             continue
+        labels = model_labels(con, [r for r in runs if r["week"] in weeks]) if runs else MODEL_LABELS
         ci = len(weeks) >= t["intervals"]["min_weeks"]
         head = ["Model", "Pick set", "Picks evaluated", hit_label, "Rate"] + ([value_label] if value_label else []) + ["Dart rate", "Dart percentile"] + (["95% interval"] if ci else [])
         out += ["| " + " | ".join(head) + " |", "|" + "|".join(["---"] * 2 + ["---:"] * (len(head) - 2)) + "|"]
         for (model, ps), a in sorted(table.items(), key=lambda kv: (kv[0][1], MODEL_ORDER.index(kv[0][0]) if kv[0][0] in MODEL_ORDER else 9)):
-            cells = [MODEL_LABELS.get(model, model), ps, str(a["n"]), str(a["hits"]), fmt_rate(a["rate"])]
+            cells = [labels.get(model, model), ps, str(a["n"]), str(a["hits"]), fmt_rate(a["rate"])]
             if value_label:
                 cells.append("-" if a["mean_value"] is None else f"{a['mean_value'] * scale:+.2f}")
             cells += [fmt_rate(a["dart_mean_rate"]),

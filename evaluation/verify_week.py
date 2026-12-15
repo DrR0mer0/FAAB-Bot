@@ -70,6 +70,87 @@ from metrics import POSITIONS, pooled_report, per_position_report
 ROSTERABLE_POSITIONS = set(POSITIONS)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.append(str(REPO_ROOT / "tracker"))
+import model_roles  # noqa: E402 -- which commit is which O.D.D.S. model (decision 17's swap)
+
+
+def _model_entries(week_entry):
+    """[(role, entry)] of one verification_log week: production, then shadow and candidate where present."""
+    return [("production", week_entry)] + [(role, week_entry[role]) for role in ("shadow", "candidate") if role in week_entry]
+
+
+def _commit(entry):
+    return (entry.get("model") or {}).get("git_commit")
+
+
+def model_tallies(weeks):
+    """{git_commit: tally} over verification_log weeks, by MODEL whatever role it held: each model keeps its own record
+    across a role change (the Group 1 promotion after week 2, decision 17's swap from 2026 week 15)."""
+    out = {}
+    for w in weeks:
+        for role, e in _model_entries(w):
+            a = out.setdefault(_commit(e), {"roles": {}, "h10": 0, "n10": 0, "h25": 0, "n25": 0})
+            a["roles"].setdefault(role, []).append((w["season"], w["week"]))
+            a["h10"] += e["precision_at_10"]["hits"]
+            a["n10"] += e["precision_at_10"]["n"]
+            a["h25"] += e["precision_at_25"]["hits"]
+            a["n25"] += e["precision_at_25"]["n"]
+    return out
+
+
+def model_name(commit, roles, words=None):
+    """'13-feature model (7f21e5c)', 'v3 candidate (312734a)', ..."""
+    words = model_roles.feature_words() if words is None else words
+    name = f"{words[commit]} model" if commit in words else "v3 candidate" if set(roles) == {"candidate"} else "model"
+    return f"{name} ({(commit or 'unknown')[:7]})"
+
+
+def roles_phrase(roles):
+    """'production 2026 weeks 3-14; shadow 2026 weeks 15-17'."""
+    parts = []
+    for role, sw in sorted(roles.items(), key=lambda kv: min(kv[1])):
+        for season in sorted({s for s, _ in sw}):
+            parts.append(f"{role} {season} {model_roles.weeks_phrase([wk for s, wk in sw if s == season])}")
+    return "; ".join(parts)
+
+
+def _p(h, n):
+    return f"{h}/{n}" + (f" = {h / n:.4f}" if n else "")
+
+
+def cumulative_lines(weeks, words=None, commits=None):
+    """(console lines, markdown lines) of the cumulative tallies, by model."""
+    commits = model_roles.model_commits() if commits is None else commits
+    first = [commits.get(r) for r in model_roles.ROLES]          # the 13-feature model, then the 10-feature model, then the rest
+
+    def ordered(t):
+        return sorted(t.items(), key=lambda kv: first.index(kv[0]) if kv[0] in first else len(first))
+    tallies = model_tallies(weeks)
+    con, md = [f"\n=== Cumulative by model across {len(weeks)} verified week(s): each model's own weeks, whatever its role ==="], []
+    for c, a in ordered(tallies):
+        name = model_name(c, a["roles"], words)
+        con.append(f"  {name}, {roles_phrase(a['roles'])}: precision@10 {_p(a['h10'], a['n10'])}, precision@25 {_p(a['h25'], a['n25'])}")
+        md.append(f"- Cumulative {name}, {roles_phrase(a['roles'])}: P@10 {_p(a['h10'], a['n10'])}, P@25 {_p(a['h25'], a['n25'])}")
+    con.append("(a single week is far too noisy to read on its own -- watch these cumulative figures over time)")
+    c13, c10 = commits.get("odds_prod"), commits.get("odds_shadow")
+    both = [w for w in weeks if {c13, c10} <= {_commit(e) for _r, e in _model_entries(w)}]
+    if both:
+        h2h = model_tallies(both)
+        n13, n10 = model_name(c13, h2h[c13]["roles"], words), model_name(c10, h2h[c10]["roles"], words)
+        con += [f"\n=== Head-to-head, precision@10, {len(both)} week(s) with both the {n13} and the {n10} ===",
+                f"  {n13}: {_p(h2h[c13]['h10'], h2h[c13]['n10'])}", f"  {n10}: {_p(h2h[c10]['h10'], h2h[c10]['n10'])}"]
+        md.append(f"- Cumulative head-to-head (precision@10, {len(both)} week(s) with both): {n13} {_p(h2h[c13]['h10'], h2h[c13]['n10'])}, "
+                  f"{n10} {_p(h2h[c10]['h10'], h2h[c10]['n10'])}")
+    with_cand = [w for w in weeks if "candidate" in w]
+    if with_cand:
+        cand = model_tallies(with_cand)
+        con.append(f"\n=== Cumulative precision@10 over the {len(with_cand)} week(s) with a CANDIDATE file ===")
+        con += [f"  {model_name(c, a['roles'], words)}: {_p(a['h10'], a['n10'])}" for c, a in ordered(cand)]
+        md.append(f"- Cumulative over the {len(with_cand)} week(s) with a candidate file (precision@10): "
+                  + ", ".join(f"{model_name(c, a['roles'], words)} {_p(a['h10'], a['n10'])}" for c, a in ordered(cand)))
+    return con, md
+
+
 PREDICTIONS_DIR = REPO_ROOT / "predictions"
 PER_POSITION_K = 10
 
@@ -432,51 +513,8 @@ def main():
         json.dump(log, f, indent=2)
     print(f"\n[SAVED] appended to {log_path}")
 
-    cum_hits10 = sum(w["precision_at_10"]["hits"] for w in log["weeks"])
-    cum_n10 = sum(w["precision_at_10"]["n"] for w in log["weeks"])
-    cum_hits25 = sum(w["precision_at_25"]["hits"] for w in log["weeks"])
-    cum_n25 = sum(w["precision_at_25"]["n"] for w in log["weeks"])
-    cum_p10 = cum_hits10 / cum_n10 if cum_n10 else None
-    cum_p25 = cum_hits25 / cum_n25 if cum_n25 else None
-    print(f"\n=== Cumulative PRODUCTION across {len(log['weeks'])} verified week(s) ===")
-    print(f"Cumulative precision@10: {cum_hits10}/{cum_n10}" + (f" = {cum_p10:.4f}" if cum_p10 is not None else ""))
-    print(f"Cumulative precision@25: {cum_hits25}/{cum_n25}" + (f" = {cum_p25:.4f}" if cum_p25 is not None else ""))
-    print("(a single week is far too noisy to read on its own -- watch this cumulative figure over time)")
-
-    weeks_with_shadow = [w for w in log["weeks"] if "shadow" in w]
-    shadow_cum = None
-    if weeks_with_shadow:
-        s_hits10 = sum(w["precision_at_10"]["hits"] for w in weeks_with_shadow)
-        s_n10 = sum(w["precision_at_10"]["n"] for w in weeks_with_shadow)
-        sh_hits10 = sum(w["shadow"]["precision_at_10"]["hits"] for w in weeks_with_shadow)
-        sh_n10 = sum(w["shadow"]["precision_at_10"]["n"] for w in weeks_with_shadow)
-        s_p10 = s_hits10 / s_n10 if s_n10 else None
-        sh_p10 = sh_hits10 / sh_n10 if sh_n10 else None
-        shadow_cum = {
-            "n_weeks": len(weeks_with_shadow),
-            "production": {"hits": s_hits10, "n": s_n10, "precision": s_p10},
-            "shadow": {"hits": sh_hits10, "n": sh_n10, "precision": sh_p10},
-        }
-        print(f"\n=== Cumulative PRODUCTION vs SHADOW head-to-head, precision@10, "
-              f"{len(weeks_with_shadow)} week(s) with both ===")
-        print(f"  Production: {s_hits10}/{s_n10}" + (f" = {s_p10:.4f}" if s_p10 is not None else ""))
-        print(f"  Shadow:     {sh_hits10}/{sh_n10}" + (f" = {sh_p10:.4f}" if sh_p10 is not None else ""))
-
-    weeks_with_candidate = [w for w in log["weeks"] if "candidate" in w]
-    candidate_cum = None
-    if weeks_with_candidate:
-        def _cum(entries):
-            h = sum(e["precision_at_10"]["hits"] for e in entries)
-            n = sum(e["precision_at_10"]["n"] for e in entries)
-            return {"hits": h, "n": n, "precision": (h / n if n else None)}
-        candidate_cum = {"n_weeks": len(weeks_with_candidate),
-                         "production": _cum(weeks_with_candidate),
-                         "shadow": _cum([w["shadow"] for w in weeks_with_candidate if "shadow" in w]),
-                         "candidate": _cum([w["candidate"] for w in weeks_with_candidate])}
-        print(f"\n=== Cumulative precision@10 over the {len(weeks_with_candidate)} week(s) with a CANDIDATE file ===")
-        for k in ("production", "shadow", "candidate"):
-            c = candidate_cum[k]
-            print(f"  {k.capitalize():10}  {c['hits']}/{c['n']}" + (f" = {c['precision']:.4f}" if c["precision"] is not None else ""))
+    cum_console, cum_md = cumulative_lines(log["weeks"])
+    print("\n".join(cum_console))
 
     # ---- markdown report ----
     md_path = Path(args.predictions_dir) / f"{args.season}_week{args.week:02d}_verified.md"
@@ -488,24 +526,7 @@ def main():
         f"- Week base rate, all positions (kept for continuity; pooled lift is measured against the "
         f"QB/RB/WR/TE rate above): {n_spiked_week}/{n_eligible_week}"
         + (f" ({base_rate_val:.4f})" if base_rate_val is not None else ""),
-        f"- Cumulative PRODUCTION across {len(log['weeks'])} verified week(s): "
-        f"P@10 {cum_hits10}/{cum_n10}" + (f" = {cum_p10:.4f}" if cum_p10 is not None else "")
-        + f", P@25 {cum_hits25}/{cum_n25}" + (f" = {cum_p25:.4f}" if cum_p25 is not None else ""),
-    ]
-    if shadow_cum:
-        lines.append(
-            f"- Cumulative head-to-head (precision@10, {shadow_cum['n_weeks']} week(s) with both): "
-            f"production {shadow_cum['production']['hits']}/{shadow_cum['production']['n']}"
-            + (f" = {shadow_cum['production']['precision']:.4f}" if shadow_cum['production']['precision'] is not None else "")
-            + f", shadow {shadow_cum['shadow']['hits']}/{shadow_cum['shadow']['n']}"
-            + (f" = {shadow_cum['shadow']['precision']:.4f}" if shadow_cum['shadow']['precision'] is not None else "")
-        )
-    if candidate_cum:
-        lines.append(
-            f"- Cumulative with the v3 candidate (precision@10, {candidate_cum['n_weeks']} week(s) with a candidate file): "
-            + ", ".join(f"{k} {candidate_cum[k]['hits']}/{candidate_cum[k]['n']}"
-                        + (f" = {candidate_cum[k]['precision']:.4f}" if candidate_cum[k]['precision'] is not None else "")
-                        for k in ("production", "shadow", "candidate")))
+    ] + cum_md
     lines.append("")
     lines += markdown_for_result(prod_result, "PRODUCTION")
     if shadow_result:

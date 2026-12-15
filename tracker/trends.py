@@ -45,6 +45,7 @@ import numpy as np
 
 import baselines
 import ledger
+import model_roles
 
 METRICS = ("payoff", "snap_growth", "target_growth", "crowd", "league_add")
 # Payoff and role growth are evaluated for picks from week 4 on (decision 15: "picks in weeks 4-14"); role growth's
@@ -441,7 +442,8 @@ def _score(picks, oc):
 
 def season_table(con, season, metric, cfg, dedupe=True):
     """{(model, pick_set): dict(weeks, n, hits, value, dart_mean_rate, percentile, per_week)} over the official runs with this
-    metric resolved. Consecutive-week repeats of a player by the same model and pick set count once (dart: per draw index)."""
+    metric resolved. Consecutive-week repeats of a player by the same model and pick set count once (dart: per draw index).
+    O.D.D.S. keys are models, not roles (model_roles): after decision 17's swap a model keeps its own row and de-duplication."""
     th = trend_hash(cfg)
     runs = [r for r in official_runs(con, season)
             if con.execute("SELECT 1 FROM tr_trend_outcomes WHERE run_id=? AND metric=? AND trend_hash=? LIMIT 1", (r["run_id"], metric, th)).fetchone()]
@@ -452,9 +454,10 @@ def season_table(con, season, metric, cfg, dedupe=True):
         oc = outcomes(con, run["run_id"], metric, th)
         consecutive = prev_week is not None and run["week"] == prev_week + 1
         picks = defaultdict(list)
+        swapped = model_roles.run_swapped(con, run["run_id"])   # key O.D.D.S. picks by model, not role (decision 17)
         for r in con.execute("SELECT model_name, pick_set, player_id FROM tr_predictions WHERE run_id=? AND model_name != 'dart' ORDER BY rank",
                              (run["run_id"],)):
-            picks[(r["model_name"], r["pick_set"])].append(r["player_id"])
+            picks[(model_roles.model_key(r["model_name"], swapped), r["pick_set"])].append(r["player_id"])
         cur_model = {}
         for key, ids in picks.items():
             counted = [p for p in ids if not (dedupe and consecutive and p in prev_model.get(key, set()))]

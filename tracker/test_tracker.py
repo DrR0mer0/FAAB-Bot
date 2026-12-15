@@ -15,6 +15,7 @@ import io
 import json
 import shutil
 import sqlite3
+import sys
 import tempfile
 import threading
 import unittest
@@ -26,6 +27,7 @@ from unittest import mock
 import numpy as np
 
 import baselines
+import model_roles
 import injuries
 import league_availability
 import ledger
@@ -2835,6 +2837,7 @@ class TestTrends(unittest.TestCase):
     """Breakout-trend observations (trends.py; pre-registered 2026-10-20): a made-up season in memory."""
 
     NOW = datetime(2026, 10, 20, 14, 0, tzinfo=timezone.utc)
+    SWAP_WEEK_5 = False      # TestTrendsAcrossRoleSwap: week 5's run has the two O.D.D.S. models in each other's role
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -2869,9 +2872,13 @@ class TestTrends(unittest.TestCase):
                                               "receiving_yards", "target_share"])
             w.writeheader()
             w.writerows(rows)
+        v13, v10 = (model_roles.model_commits()[r] for r in model_roles.ROLES)
         for run_id, week, ts in (("r4", 4, "2026-10-01T14:00:00+00:00"), ("r5", 5, "2026-10-08T14:00:00+00:00")):
-            pool = [dict(r, run_id=run_id) for r in self.pool]
-            preds, _ = tracker.make_predictions(run_id, pool, CFG, 5, {})
+            swap = self.SWAP_WEEK_5 and run_id == "r5"
+            pool = [dict(r, run_id=run_id, **({"odds_prod_score": r["odds_shadow_score"], "odds_shadow_score": r["odds_prod_score"]}
+                                              if swap else {})) for r in self.pool]
+            versions = ({"odds_prod": v10, "odds_shadow": v13} if swap else {"odds_prod": v13, "odds_shadow": v10}) if self.SWAP_WEEK_5 else {}
+            preds, _ = tracker.make_predictions(run_id, pool, CFG, 5, versions)
             ledger.insert_rows(c, "tr_runs", [dict(run_id=run_id, run_timestamp=ts, season=2026, week=week, run_slot="thu",
                                                    n_draws=200, dart_seed=5, pool_size=40)])
             ledger.insert_rows(c, "tr_pool", pool)
@@ -3080,6 +3087,21 @@ class TestTrends(unittest.TestCase):
         self.assertGreater(cut["n"]["snap"]["WR"], 0)
         self.assertGreaterEqual(cut["snap"]["WR"], 0.0)
 
+
+
+class TestTrendsAcrossRoleSwap(TestTrends):
+    """Every trend test again, with week 5 run under decision 17's swap: the 13-feature model as the shadow and the
+    10-feature model as production, each picking what it picked as itself. Keyed by model, nothing changes."""
+
+    SWAP_WEEK_5 = True
+
+    def test_week_5_is_swapped_and_each_model_keeps_its_own_row_and_dedupe(self):
+        self.compute()
+        self.assertEqual((model_roles.run_swapped(self.con, "r4"), model_roles.run_swapped(self.con, "r5")), (False, True))
+        table, _ = trends.season_table(self.con, 2026, "target_growth", CFG)
+        for key in model_roles.ROLES:      # each model picked the same ten in both weeks: week 5 counts none of them again
+            self.assertEqual(table[(key, "all_k10")]["per_week"][1][1], 0, key)
+        self.assertGreater(table[("odds_prod", "all_k10")]["hits"], table[("odds_shadow", "all_k10")]["hits"])
 
 class TestScoreEndToEnd(unittest.TestCase):
     """A full synthetic week through make_predictions -> score_one_week -> report."""
@@ -3540,6 +3562,93 @@ class TestSeasonSummary(unittest.TestCase):
         # each section goes by its own number of weeks: the Sunday tables still have only two
         self.assertIn("(CI needs 3+ weeks)", self.summary()[2])
         self.assertNotIn("(CI needs 3+ weeks)", self.summary()[1])
+
+    # Decision 17: from 2026 week 15 the two O.D.D.S. models swap roles. The reports key rows by MODEL (model_roles).
+    def set_versions(self, week, slots, swapped=False):
+        v13, v10 = (model_roles.model_commits()[r] for r in model_roles.ROLES)
+        prod, shadow = (v10, v13) if swapped else (v13, v10)
+        for slot in slots:
+            ledger.insert_rows(self.con, "tr_predictions", [
+                dict(run_id=f"2026w{week:02d}-{slot}", model_name=m, model_version=v, pick_set="all_k10", rank=1,
+                     player_id="p1", position="WR") for m, v in (("odds_prod", prod), ("odds_shadow", shadow))])
+        self.con.commit()
+
+    def two_weeks_then_a_swap(self):
+        # MODELS order: odds_prod, odds_shadow, dart, heuristic, last_week -- spike hits per ROLE, as the ledger stores them
+        for w in (13, 14):
+            self.add_week(w, thu=(2, 3, 1.0, 1, 0), sun=(1, 2, 1.5, 3, 1))
+            self.set_versions(w, ("thu", "sun"))
+        self.add_week(15, thu=(4, 1, 1.0, 2, 2), sun=(3, 0, 1.5, 1, 1))  # production = the 10-feature model now
+        self.set_versions(15, ("thu", "sun"), swapped=True)
+
+    L13 = "O.D.D.S. 13-feature (production weeks 13-14; shadow week 15)"
+    L10 = "O.D.D.S. 10-feature (shadow weeks 13-14; production week 15)"
+
+    def test_the_two_role_sidecars_are_two_distinct_models(self):
+        c = model_roles.model_commits()
+        self.assertTrue(all(c.values()) and c["odds_prod"] != c["odds_shadow"])
+        self.assertEqual(sorted(model_roles.feature_words().values()), ["10-feature", "13-feature"])
+
+    def test_with_no_swap_recorded_versions_change_nothing(self):
+        self.add_week(4, sun=(4, 1, 1.5, 2, 1))
+        self.add_week(5, thu=(3, 2, 1.0, 2, 2), sun=(1, 3, 1.5, 3, 1))
+        before = self.summary()[0]
+        self.set_versions(4, ("sun",))
+        self.set_versions(5, ("thu", "sun"))
+        self.assertEqual(self.summary()[0], before)
+        self.assertNotIn(report.ROLE_SWAP_CAVEAT, before)
+
+    def test_after_a_swap_each_models_rows_add_up_its_own_picks(self):
+        self.two_weeks_then_a_swap()
+        md, official, sunday = self.summary()
+        # official (thu runs): 13-feature 2 + 2 + 1 (as shadow) = 5 of 30; 10-feature 3 + 3 + 4 (as production) = 10 of 30
+        self.assertTrue(self.row(official, self.L13)[2].startswith("16.7% ("), self.row(official, self.L13))
+        self.assertTrue(self.row(official, self.L10)[2].startswith("33.3% ("), self.row(official, self.L10))
+        # Sunday runs: 13-feature 1 + 1 + 0 = 2 of 30; 10-feature 2 + 2 + 3 = 7 of 30
+        self.assertTrue(self.row(sunday, self.L13)[2].startswith("6.7% ("))
+        self.assertTrue(self.row(sunday, self.L10)[2].startswith("23.3% ("))
+        # spike percentile (50 + 10 x hits) follows the model too: 13-feature (70 + 70 + 60) / 3
+        self.assertTrue(self.row(official, self.L13)[4].startswith("67% ("), self.row(official, self.L13))
+        # Thu vs Sun per model: 13-feature thu 5, sun 2; 10-feature thu 10, sun 7
+        self.assertIn(f"- {self.L13}: thu 5/30, sun 2/30", md)
+        self.assertIn(f"- {self.L10}: thu 10/30, sun 7/30", md)
+        for role_label in ("| O.D.D.S. (13-feature) |", "| O.D.D.S. shadow (10-feature) |"):
+            self.assertNotIn(role_label, md)
+        self.assertIn("spike week: O.D.D.S. 13-feature minus dart", md)
+        self.assertIn("spike week: O.D.D.S. 10-feature minus dart", md)
+        self.assertIn(report.ROLE_SWAP_CAVEAT, md)
+
+    def test_a_swapped_weeks_scoreboard_rows_are_keyed_and_labelled_by_model(self):
+        self.two_weeks_then_a_swap()
+        sid = report.latest_scoring_id(self.con, 2026, 15)
+        res, pct = report.run_results(self.con, sid, "2026w15-thu")
+        self.assertEqual((res[("odds_prod", "all_k10")]["spike_hits"], res[("odds_shadow", "all_k10")]["spike_hits"]), (1, 4))
+        self.assertEqual((pct[("odds_prod", "all_k10", "spike_hits")], pct[("odds_shadow", "all_k10", "spike_hits")]), (60, 90))
+        runs = self.con.execute("SELECT * FROM tr_runs WHERE week=15").fetchall()
+        labels = report.model_labels(self.con, runs)
+        self.assertEqual((labels["odds_prod"], labels["odds_shadow"]),
+                         ("O.D.D.S. 13-feature (shadow week 15)", "O.D.D.S. 10-feature (production week 15)"))
+        lines = report._scoreboard_table(res, pct, "all", 10, labels)
+        self.assertTrue(lines[2].startswith("| O.D.D.S. 13-feature (shadow week 15) | 2/10 (20%) | 1/10 (10%) "), lines[2])
+
+    def test_verify_week_tallies_each_model_by_commit(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "evaluation"))
+        import verify_week
+        v13, v10 = (model_roles.model_commits()[r] for r in model_roles.ROLES)
+
+        def entry(commit, h10, h25):
+            return {"model": {"git_commit": commit}, "precision_at_10": {"hits": h10, "n": 10}, "precision_at_25": {"hits": h25, "n": 25}}
+        weeks = [{"season": 2026, "week": 14, **entry(v13, 2, 5), "shadow": entry(v10, 3, 6), "candidate": entry("cand", 1, 2)},
+                 {"season": 2026, "week": 15, **entry(v10, 4, 7), "shadow": entry(v13, 1, 3), "candidate": entry("cand", 2, 4)}]
+        con, md = verify_week.cumulative_lines(weeks)
+        text = "\n".join(con)
+        self.assertIn(f"13-feature model ({v13[:7]}), production 2026 week 14; shadow 2026 week 15: precision@10 3/20 = 0.1500, "
+                      f"precision@25 8/50 = 0.1600", text)
+        self.assertIn(f"10-feature model ({v10[:7]}), shadow 2026 week 14; production 2026 week 15: precision@10 7/20 = 0.3500", text)
+        self.assertIn(f"  13-feature model ({v13[:7]}): 3/20 = 0.1500\n  10-feature model ({v10[:7]}): 7/20 = 0.3500", text)
+        self.assertIn("v3 candidate (cand): 3/20", text)
+        self.assertIn(f"- Cumulative head-to-head (precision@10, 2 week(s) with both): 13-feature model ({v13[:7]}) 3/20 = 0.1500, "
+                      f"10-feature model ({v10[:7]}) 7/20 = 0.3500", md)
 
 
 class TestReportScoringWords(unittest.TestCase):
