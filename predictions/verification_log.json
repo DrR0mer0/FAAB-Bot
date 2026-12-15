@@ -2073,6 +2073,225 @@
           "at_25": 2.247272727272727
         }
       }
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "verified_at": "2026-12-15T15:45:05.706166+00:00",
+      "base_rate": 0.047524752475247525,
+      "base_rate_rosterable": {
+        "positions": [
+          "QB",
+          "RB",
+          "TE",
+          "WR"
+        ],
+        "n_eligible": 338,
+        "n_spiked": 48,
+        "rate": 0.14201183431952663
+      },
+      "prediction_file": "predictions\\2026_week14.json",
+      "model": {
+        "path": "C:\\FAAB\\history\\odds_xgb_model_production.joblib",
+        "filename": "odds_xgb_model_production.joblib",
+        "git_commit": "7f21e5c966e0d82d049181e3965d661425e01643",
+        "role": "production"
+      },
+      "precision_at_10": {
+        "hits": 2,
+        "n": 10,
+        "precision": 0.2
+      },
+      "precision_at_25": {
+        "hits": 2,
+        "n": 25,
+        "precision": 0.08
+      },
+      "per_position": {
+        "k": 10,
+        "QB": {
+          "k": 10,
+          "hits": 4,
+          "n": 10,
+          "precision": 0.4,
+          "base_rate": 0.38235294117647056,
+          "n_eligible": 34,
+          "n_spiked": 13,
+          "lift": 1.0461538461538462
+        },
+        "RB": {
+          "k": 10,
+          "hits": 0,
+          "n": 10,
+          "precision": 0.0,
+          "base_rate": 0.12222222222222222,
+          "n_eligible": 90,
+          "n_spiked": 11,
+          "lift": 0.0
+        },
+        "WR": {
+          "k": 10,
+          "hits": 2,
+          "n": 10,
+          "precision": 0.2,
+          "base_rate": 0.1297709923664122,
+          "n_eligible": 131,
+          "n_spiked": 17,
+          "lift": 1.5411764705882354
+        },
+        "TE": {
+          "k": 10,
+          "hits": 2,
+          "n": 10,
+          "precision": 0.2,
+          "base_rate": 0.08433734939759036,
+          "n_eligible": 83,
+          "n_spiked": 7,
+          "lift": 2.371428571428572
+        }
+      },
+      "n_dnp": 3,
+      "n_no_label": 0,
+      "lift_rosterable": {
+        "at_10": 1.4083333333333334,
+        "at_25": 0.5633333333333334
+      },
+      "shadow": {
+        "prediction_file": "predictions\\2026_week14_shadow.json",
+        "model": {
+          "path": "C:\\FAAB\\history\\odds_xgb_model_production_10feature.joblib",
+          "filename": "odds_xgb_model_production_10feature.joblib",
+          "git_commit": "262a04fda4a39cb4c16e568f1d28034a399169e7",
+          "role": "superseded_production"
+        },
+        "precision_at_10": {
+          "hits": 2,
+          "n": 10,
+          "precision": 0.2
+        },
+        "precision_at_25": {
+          "hits": 5,
+          "n": 25,
+          "precision": 0.2
+        },
+        "per_position": {
+          "k": 10,
+          "QB": {
+            "k": 10,
+            "hits": 2,
+            "n": 10,
+            "precision": 0.2,
+            "base_rate": 0.38235294117647056,
+            "n_eligible": 34,
+            "n_spiked": 13,
+            "lift": 0.5230769230769231
+          },
+          "RB": {
+            "k": 10,
+            "hits": 1,
+            "n": 10,
+            "precision": 0.1,
+            "base_rate": 0.12222222222222222,
+            "n_eligible": 90,
+            "n_spiked": 11,
+            "lift": 0.8181818181818182
+          },
+          "WR": {
+            "k": 10,
+            "hits": 4,
+            "n": 10,
+            "precision": 0.4,
+            "base_rate": 0.1297709923664122,
+            "n_eligible": 131,
+            "n_spiked": 17,
+            "lift": 3.0823529411764707
+          },
+          "TE": {
+            "k": 10,
+            "hits": 0,
+            "n": 10,
+            "precision": 0.0,
+            "base_rate": 0.08433734939759036,
+            "n_eligible": 83,
+            "n_spiked": 7,
+            "lift": 0.0
+          }
+        },
+        "n_dnp": 5,
+        "n_no_label": 0,
+        "lift_rosterable": {
+          "at_10": 1.4083333333333334,
+          "at_25": 1.4083333333333334
+        }
+      },
+      "candidate": {
+        "prediction_file": "predictions\\2026_week14_candidate.json",
+        "model": {
+          "path": "C:\\FAAB\\history\\odds_xgb_model_candidate_v3.joblib",
+          "filename": "odds_xgb_model_candidate_v3.joblib",
+          "git_commit": "312734a51c2919bd1a67f70c411c765d97d110cb",
+          "role": "candidate"
+        },
+        "precision_at_10": {
+          "hits": 3,
+          "n": 10,
+          "precision": 0.3
+        },
+        "precision_at_25": {
+          "hits": 5,
+          "n": 25,
+          "precision": 0.2
+        },
+        "per_position": {
+          "k": 10,
+          "QB": {
+            "k": 10,
+            "hits": 4,
+            "n": 10,
+            "precision": 0.4,
+            "base_rate": 0.38235294117647056,
+            "n_eligible": 34,
+            "n_spiked": 13,
+            "lift": 1.0461538461538462
+          },
+          "RB": {
+            "k": 10,
+            "hits": 0,
+            "n": 10,
+            "precision": 0.0,
+            "base_rate": 0.12222222222222222,
+            "n_eligible": 90,
+            "n_spiked": 11,
+            "lift": 0.0
+          },
+          "WR": {
+            "k": 10,
+            "hits": 3,
+            "n": 10,
+            "precision": 0.3,
+            "base_rate": 0.1297709923664122,
+            "n_eligible": 131,
+            "n_spiked": 17,
+            "lift": 2.311764705882353
+          },
+          "TE": {
+            "k": 10,
+            "hits": 2,
+            "n": 10,
+            "precision": 0.2,
+            "base_rate": 0.08433734939759036,
+            "n_eligible": 83,
+            "n_spiked": 7,
+            "lift": 2.371428571428572
+          }
+        },
+        "n_dnp": 3,
+        "n_no_label": 0,
+        "lift_rosterable": {
+          "at_10": 2.1125,
+          "at_25": 1.4083333333333334
+        }
+      }
     }
   ]
 }
