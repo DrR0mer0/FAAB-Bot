@@ -14,6 +14,67 @@
         "trailing_air_yards_share",
         "trailing_adot"
       ]
+    },
+    {
+      "changed_at": "2026-12-15T15:48:58.756813+00:00",
+      "first_week_applied": {
+        "season": 2026,
+        "week": 15
+      },
+      "applies_through": "end of the 2026 season",
+      "decision": "docs/tracker_handoff.md decision 17 (pre-registered 2026-10-27)",
+      "note": "Production and shadow swap roles. Over weeks 8-14 (first snapshots, this log) the 13-feature model's top-10 spike hits (17) did not exceed the 10-feature shadow's (19), so under decision 17 the 10-feature model (odds_xgb_model_production_10feature.joblib, git_commit 262a04f) is production from the 2026 week 15 first snapshot through the end of the 2026 season, and the 13-feature model (odds_xgb_model_production.joblib, git_commit 7f21e5c) keeps running as the shadow. Neither model file changed: model/score_week.py's defaults moved (default_models). From week 15 the bare predictions/<season>_week<NN>.json is the 10-feature model and _shadow the 13-feature model; tell them apart by model.git_commit, never by role or filename. model.role is copied from each model's metadata sidecar (the role it was trained for), so it reads superseded_production for the production file from week 15. The cumulative production and shadow lines verify_week.py prints mix both models across this boundary; do not read them as one model's record. Tracker: odds_prod's model_version becomes 262a04f... and odds_shadow's 7f21e5c... from the week 15 thu run. Not evidence about Group 1 (decision 17); the v3 candidate is unchanged.",
+      "tally_weeks_8_14": {
+        "production_13_feature": 17,
+        "shadow_10_feature": 19,
+        "per_week": [
+          {
+            "week": 8,
+            "production_13_feature": 3,
+            "shadow_10_feature": 4
+          },
+          {
+            "week": 9,
+            "production_13_feature": 1,
+            "shadow_10_feature": 0
+          },
+          {
+            "week": 10,
+            "production_13_feature": 3,
+            "shadow_10_feature": 3
+          },
+          {
+            "week": 11,
+            "production_13_feature": 3,
+            "shadow_10_feature": 3
+          },
+          {
+            "week": 12,
+            "production_13_feature": 2,
+            "shadow_10_feature": 4
+          },
+          {
+            "week": 13,
+            "production_13_feature": 3,
+            "shadow_10_feature": 3
+          },
+          {
+            "week": 14,
+            "production_13_feature": 2,
+            "shadow_10_feature": 2
+          }
+        ]
+      },
+      "previous_production": {
+        "file": "odds_xgb_model_production.joblib",
+        "git_commit": "7f21e5c966e0d82d049181e3965d661425e01643",
+        "feature_count": 13
+      },
+      "new_production": {
+        "file": "odds_xgb_model_production_10feature.joblib",
+        "git_commit": "262a04fda4a39cb4c16e568f1d28034a399169e7",
+        "feature_count": 10
+      }
     }
   ],
   "pool_changes": [

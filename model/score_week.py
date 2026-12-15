@@ -126,7 +126,10 @@ Shadow scoring: alongside the production model, the same candidate pool
 the scoring) is ALSO scored with a second, fixed "shadow" model -- by
 default odds_xgb_model_production_10feature.joblib, the pre-Group-1
 production model -- so a head-to-head against the current production model
-accumulates week over week (see evaluation/verify_week.py). Skipped with a
+accumulates week over week (see evaluation/verify_week.py). From the 2026
+week 15 first snapshot through the end of 2026 the two defaults are swapped
+(decision 17, docs/tracker_handoff.md; `default_models`): the 10-feature
+model is production and the 13-feature model the shadow. Skipped with a
 warning if the shadow model file isn't present locally (it's gitignored,
 like every .joblib). Like the production file, the shadow prediction file
 must be generated before the week is played and committed frozen -- never
@@ -1015,13 +1018,31 @@ def write_output(model_path, model_commit, model_meta, args, names, ranked, stab
     print(f"[SAVED] markdown report written to {md_out_path}")
 
 
+MODEL_13_FEATURE = REPO_ROOT / "odds_xgb_model_production.joblib"
+MODEL_10_FEATURE = REPO_ROOT / "odds_xgb_model_production_10feature.joblib"
+# Decision 17 (docs/tracker_handoff.md, pre-registered 2026-10-27): over weeks 8-14 the 13-feature model's top-10
+# spike hits (17) did not exceed the 10-feature shadow's (19), so the 10-feature model is production from the
+# 2026 week 15 first snapshot through the end of the 2026 season, and the 13-feature model keeps running as the shadow.
+DECISION_17_FIRST_WEEK = (2026, 15)
+
+
+def default_models(season, week):
+    """(production, shadow) model paths when --model / --shadow-model aren't given."""
+    if season == DECISION_17_FIRST_WEEK[0] and week >= DECISION_17_FIRST_WEEK[1]:
+        return MODEL_10_FEATURE, MODEL_13_FEATURE
+    return MODEL_13_FEATURE, MODEL_10_FEATURE
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=str(REPO_ROOT / "faab_history_core_v0_1.db"))
-    ap.add_argument("--model", default=str(REPO_ROOT / "odds_xgb_model_production.joblib"))
-    ap.add_argument("--shadow-model", default=str(REPO_ROOT / "odds_xgb_model_production_10feature.joblib"),
+    ap.add_argument("--model", default=None,
+                     help="production model; default from default_models(): the 13-feature model, or the 10-feature "
+                          "model from 2026 week 15 through the end of 2026 (decision 17)")
+    ap.add_argument("--shadow-model", default=None,
                      help="also score the same candidate pool with this model, for a head-to-head "
-                          "tracked in verify_week.py; skipped with a warning if the file isn't present locally")
+                          "tracked in verify_week.py; skipped with a warning if the file isn't present locally. "
+                          "Default from default_models(): whichever of the two models isn't production")
     ap.add_argument("--no-shadow", action="store_true", help="skip shadow scoring even if --shadow-model exists")
     ap.add_argument("--candidate-model", default=str(REPO_ROOT / "odds_xgb_model_candidate_v3.joblib"),
                     help="a third tracked model (v3 candidate: starter_absent_proxy leak fixed) scored on the same pool, "
@@ -1050,6 +1071,9 @@ def main():
                           "assumed UTC). For testing, e.g. --as-of 2026-10-05T14:00:00+00:00 to simulate a "
                           "Sunday-afternoon run after early games have kicked off")
     args = ap.parse_args()
+    default_production, default_shadow = default_models(args.season, args.week)
+    args.model = args.model or str(default_production)
+    args.shadow_model = args.shadow_model or str(default_shadow)
 
     if args.as_of:
         as_of = datetime.fromisoformat(args.as_of)
