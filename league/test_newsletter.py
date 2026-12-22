@@ -19,7 +19,7 @@ from unittest import mock
 
 import league_data
 import newsletter
-from test_league_data import FIXTURE, NOW, LeagueDataCase, Yahoo, lineup
+from test_league_data import FIXTURE, KEY, NOW, WEEKS, LeagueDataCase, Yahoo, league, lineup, numbered, team_info, teams_payload
 
 # 1 plays 2 and 3 plays 4 every week. Week 4 is the one being recapped; week 5 is in progress.
 #            week 1                 week 2 (3 and 4 tie)    week 3                      week 4 (4 loses by half a point)
@@ -409,6 +409,118 @@ class TestRenderingsAndCheck(NewsletterCase):
             rc, out = run("build", "--week", "4", "--db", str(db), "--out-dir", str(out_dir))            # a template gone wrong
         self.assertEqual(rc, 1)
         self.assertIn("CHECK FAILED in league_groupchat.txt: the number 999.99", out)
+
+
+# A 12-team league whose week 4 is a playoff week: 8 teams play (two playoff games, two consolation games) and 4 have no
+# game -- 1 and 2 on a bye, 11 and 12 out. Weeks 1-3: t plays t+1 (odd t) and the higher id wins, 10*t + week points.
+# The idle teams' rosters score far more than anyone in week 4, so any of their points leaking into the week would show.
+PLAYOFF_TEAMS = range(1, 13)
+PLAYOFF_IDLE = (1, 2, 11, 12)
+PLAYOFF_WEEK4 = (((3, 6), 0), ((4, 5), 0), ((7, 10), 1), ((8, 9), 1))          # (pair, is_consolation)
+PLAYOFF_SCORES = {w: {t: 10.0 * t + w for t in PLAYOFF_TEAMS} for w in (1, 2, 3, 5)}
+PLAYOFF_SCORES[4] = {1: 300.0, 2: 290.0, 11: 280.0, 12: 270.0, 3: 100.0, 6: 90.0, 4: 80.0, 5: 85.0, 7: 70.0, 10: 75.0, 8: 60.0, 9: 65.0}
+
+
+def playoff_scoreboard(weeks):
+    matchups = []
+    for w in weeks:
+        final = w <= 4
+        games = PLAYOFF_WEEK4 if w == 4 else [((t, t + 1), 0) for t in PLAYOFF_TEAMS if t % 2]
+        for (a, b), consolation in games:
+            pa, pb = PLAYOFF_SCORES[w][a], PLAYOFF_SCORES[w][b]
+            side = lambda tid, pts: {"team": [team_info(tid), {"team_points": {"coverage_type": "week", "total": f"{pts if final else 0:.2f}"},
+                                                             "team_projected_points": {"coverage_type": "week", "total": "101.10"}}]}
+            m = {"week": str(w), "week_start": WEEKS[w][0], "week_end": WEEKS[w][1], "status": "postevent" if final else "midevent",
+                 "is_playoffs": "1" if w == 4 else "0", "is_consolation": str(consolation), "0": {"teams": numbered([side(a, pa), side(b, pb)])}}
+            if final:
+                m.update(is_tied=0, winner_team_key=f"{KEY}.t.{a if pa > pb else b}")
+            matchups.append({"matchup": m})
+    return league({"scoreboard": {"week": ",".join(map(str, weeks)), "0": {"matchups": numbered(matchups)}}})
+
+
+class PlayoffYahoo(Yahoo):
+    """The stand-in Yahoo with twelve teams and the playoff scoreboard above; every other route as before."""
+
+    def __init__(self):
+        super().__init__(scores=PLAYOFF_SCORES)
+
+    def get(self, url, timeout=None):
+        if f"/league/{KEY}/" in url:
+            path = url.split(f"/league/{KEY}/")[1].split("?")[0]
+            body = (teams_payload({t: 100 for t in PLAYOFF_TEAMS}) if path == "teams" else
+                    playoff_scoreboard([int(w) for w in path.split("week=")[1].split(",")]) if path.startswith("scoreboard") else None)
+            if body is not None:
+                self.paths.append(path)
+                return mock.Mock(status_code=200, text=json.dumps(body), json=lambda: body)
+        return super().get(url, timeout)
+
+
+class TestPlayoffWeek(LeagueDataCase):
+    """A week in which only 8 of the 12 teams have a matchup: the 4 without one are named as such, never crash the
+    build, and none of their points count -- not in the week's scores, all-play, top players or bench figures."""
+
+    def setUp(self):
+        super().setUp()
+        self.snapshot(PlayoffYahoo())
+        self.data = newsletter.build_facts(self.con, 4)
+        self.facts = self.data["facts"]
+        self.name = lambda t: f"Team Name {t}"
+
+    def of(self, kind):
+        return [f for f in self.facts if f["kind"] == kind]
+
+    def test_the_fixture_is_8_of_12(self):
+        self.assertEqual(len({r[0] for r in self.con.execute("SELECT team_id FROM lg_teams")}), 12)
+        self.assertEqual(sorted(r[0] for r in self.con.execute("SELECT DISTINCT team_id FROM lg_matchups WHERE week=4")),
+                         [t for t in PLAYOFF_TEAMS if t not in PLAYOFF_IDLE])
+
+    def test_teams_without_a_game_are_named_explicitly(self):
+        self.assertEqual([(f["audience"], f["week"], f["team"], f["manager"]) for f in self.of("no_game")],
+                         [("league", 4, self.name(t), f"Nick{t}") for t in (1, 11, 12, 2)])          # in name order
+        self.assertEqual(len(self.of("matchup")), 4)
+        playing = {self.name(t) for t in PLAYOFF_TEAMS if t not in PLAYOFF_IDLE}
+        self.assertEqual({f["team"] for f in self.of("weekly_score")}, playing)
+        self.assertEqual([f["team"] for f in self.of("weekly_score") if f["is_high"]], [self.name(3)])   # not an idle team's 300
+        self.assertEqual([f["team"] for f in self.of("weekly_score") if f["is_low"]], [self.name(8)])
+        self.assertTrue({f["team"] for f in self.of("top_starter") + self.of("top_bench")} <= playing)
+        self.assertEqual(self.of("top_starter")[0]["points"], 40.0)                                    # team 3's QB, 0.4 x 100
+        self.assertEqual({f["team"] for f in self.of("bench")}, playing)
+        self.assertEqual({f["audience"] for f in self.of("bench_detail")}, {f"team:{t}" for t in PLAYOFF_TEAMS if t not in PLAYOFF_IDLE})
+        self.assertEqual(self.of("score_check"), [])
+
+    def test_season_figures_run_over_the_weeks_a_team_played(self):
+        self.assertEqual(len(self.of("standing")), 12)
+        by_team = lambda facts, kind: {f["team"]: f for f in facts if f["kind"] == kind}
+        week3 = newsletter.build_facts(self.con, 3)["facts"]
+        drop_week = lambda f: {k: v for k, v in f.items() if k not in ("through_week", "rank")}
+        for t in PLAYOFF_IDLE:                     # a week without a game changes nothing about a team's season
+            for kind in ("standing", "season_stat"):
+                self.assertEqual(drop_week(by_team(self.facts, kind)[self.name(t)]), drop_week(by_team(week3, kind)[self.name(t)]), (t, kind))
+            self.assertEqual(by_team(self.facts, "season_stat")[self.name(t)]["bench_weeks"], 3)
+        s3 = by_team(self.facts, "season_stat")[self.name(3)]
+        # weeks 1-3 against 11 others each, week 4 against the 7 others who played; team 3 beat everyone in week 4
+        self.assertEqual(s3["all_play_wins"] + s3["all_play_losses"] + s3["all_play_ties"], 3 * 11 + 7)
+        self.assertEqual(s3["expected_wins"], round(3 * 2 / 11 + 7 / 7, 2))
+        self.assertEqual((s3["weekly_highs"], s3["bench_weeks"]), (1, 4))
+
+    def test_renderings_say_so_and_pass_the_check(self):
+        recap = newsletter.render_recap(self.data, "league")
+        for t in PLAYOFF_IDLE:
+            self.assertIn(f"- **{self.name(t)}**: no game this week (playoff bye or eliminated)", recap)
+        self.assertIn("Teams with no game this week are left out.", recap)
+        chat = newsletter.render_group_chat(self.data)
+        self.assertIn("No game this week (playoff bye or eliminated): Team Name 1, Team Name 11, Team Name 12, Team Name 2.", chat)
+        for audience, text in (("league", recap), ("league", chat), ("owner", newsletter.render_recap(self.data, "owner")),
+                               ("team:1", newsletter.render_recap(self.data, "team:1")), ("team:3", newsletter.render_recap(self.data, "team:3"))):
+            self.assertEqual(newsletter.check_text(text, self.data, audience), [], audience)
+
+    def test_an_owner_whose_team_has_no_game(self):
+        data = newsletter.build_facts(self.con, 4, owner_team=1)
+        text = newsletter.render_recap(data, "owner")
+        self.assertIn("- **Team Name 1**: no game this week (playoff bye or eliminated)", text)
+        self.assertNotIn("## For this team only", text)
+        self.assertIn("## Owner only", text)
+        self.assertEqual(newsletter.check_text(text, data, "owner"), [])
 
 
 class TestPrivacy(unittest.TestCase):

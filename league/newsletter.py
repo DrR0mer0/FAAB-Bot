@@ -157,6 +157,14 @@ def build_facts(con, week, owner_team=None):
     facts = [fact("meta", "league", season=season, week=week, weeks_played=len(played), teams=len(teams),
                   data_as_of={r: v[1][:16].replace("T", " ") + " UTC" for r, v in snaps.items()})]
 
+    # ---- teams with no matchup this week (playoff weeks: a bye, or out of the bracket). They are named as such,
+    # and every per-week figure below -- scores, all-play, highs and lows, bench, top players -- counts only the
+    # teams that played; a team's season figures run over the weeks it had a game. The scoreboard alone can't tell
+    # a bye from an elimination, so the fact doesn't say which.
+    idle = [t for t in teams if t not in games[week]]
+    for t in sorted(idle, key=lambda t: (name[t], t)):
+        facts.append(fact("no_game", "league", week=week, team=name[t], manager=boss[t]))
+
     # ---- this week's results
     score = {w: {t: g["points"] for t, g in games[w].items()} for w in played}
     pairs = sorted({tuple(sorted((t, g["opponent_team_id"]))) for t, g in games[week].items()})
@@ -174,7 +182,7 @@ def build_facts(con, week, owner_team=None):
         facts.append(fact("weekly_score", "league", week=week, team=name[t], manager=boss[t], score=score[week][t],
                           week_rank=1 + sum(1 for o in ranked if score[week][o] > score[week][t]),
                           is_high=score[week][t] == max(score[week].values()), is_low=score[week][t] == min(score[week].values())))
-    everyone = [dict(r, fantasy_team=t) for t, rows in lineups[week].items() for r in rows]
+    everyone = [dict(r, fantasy_team=t) for t, rows in lineups[week].items() if t in games[week] for r in rows]
     starters = sorted((r for r in everyone if r["selected_position"] not in ld.BENCH_SLOTS), key=lambda r: (-r["points"], r["name"]))
     for place, r in enumerate(starters[:TOP_STARTERS], start=1):
         facts.append(fact("top_starter", "league", week=week, place=place, player=r["name"], position=r["position"], nfl_team=r["team"],
@@ -188,19 +196,21 @@ def build_facts(con, week, owner_team=None):
     # ---- season to date: standings, all-play, luck, highs and lows, streaks
     season_rows = {}
     for t in teams:
-        res = ["T" if games[w][t]["is_tied"] else "W" if games[w][t]["winner_team_id"] == t else "L" for w in played]
+        mine = [w for w in played if t in games[w]]          # the weeks this team had a game
+        res = ["T" if games[w][t]["is_tied"] else "W" if games[w][t]["winner_team_id"] == t else "L" for w in mine]
+        # all-play in a week is against the teams that played that week; expected wins divide by that week's field
         ap = [(sum(1 for o in score[w] if o != t and score[w][o] < score[w][t]), sum(1 for o in score[w] if o != t and score[w][o] > score[w][t]),
-               sum(1 for o in score[w] if o != t and score[w][o] == score[w][t])) for w in played]
+               sum(1 for o in score[w] if o != t and score[w][o] == score[w][t]), len(score[w]) - 1) for w in mine]
         cur, cur_len, longest = streaks(res)
         season_rows[t] = {
             "wins": res.count("W"), "losses": res.count("L"), "ties": res.count("T"),
-            "points_for": round(sum(score[w][t] for w in played), 2),
-            "points_against": round(sum(score[w][games[w][t]["opponent_team_id"]] for w in played), 2),
+            "points_for": round(sum(score[w][t] for w in mine), 2),
+            "points_against": round(sum(score[w][games[w][t]["opponent_team_id"]] for w in mine), 2),
             "streak_type": {"W": "win", "L": "loss", "T": "tie"}[cur], "streak_length": cur_len, "longest_win_streak": longest,
             "all_play_wins": sum(a[0] for a in ap), "all_play_losses": sum(a[1] for a in ap), "all_play_ties": sum(a[2] for a in ap),
-            "expected_wins": round(sum((a[0] + 0.5 * a[2]) / (len(teams) - 1) for a in ap), 2),
-            "weekly_highs": sum(1 for w in played if score[w][t] == max(score[w].values())),
-            "weekly_lows": sum(1 for w in played if score[w][t] == min(score[w].values()))}
+            "expected_wins": round(sum((a[0] + 0.5 * a[2]) / a[3] for a in ap if a[3]), 2),
+            "weekly_highs": sum(1 for w in mine if score[w][t] == max(score[w].values())),
+            "weekly_lows": sum(1 for w in mine if score[w][t] == min(score[w].values()))}
         row = season_rows[t]
         row["actual_wins"] = row["wins"] + 0.5 * row["ties"]
         row["luck"] = round(row["actual_wins"] - row["expected_wins"], 2)
@@ -217,8 +227,11 @@ def build_facts(con, week, owner_team=None):
             facts.append(fact("team_renamed", "league", week=week, team=name[t], old_name=old))
 
     # ---- bench: league gets the totals, each team gets the detail
-    bench = {w: {t: bench_report(rows, slots) for t, rows in lineups[w].items()} for w in played if lineups[w]}
+    # a team's roster still scores in a week it has no game, but nothing counts: no bench figure for it that week
+    bench = {w: {t: bench_report(rows, slots) for t, rows in lineups[w].items() if t in games[w]} for w in played if lineups[w]}
     for t in order:
+        if t not in games[week]:
+            continue
         b = bench[week][t]
         facts.append(fact("bench", "league", week=week, team=name[t], lineup_points=b["lineup_points"], best_possible=b["best_possible"],
                           left_on_bench=b["left_on_bench"], empty_slots=b["empty_slots"]))
@@ -231,7 +244,7 @@ def build_facts(con, week, owner_team=None):
                           would_have_flipped=bool(lost and round(score[week][t] + b["left_on_bench"], 2) > score[week][opp])))
     for t in order:
         r = season_rows[t]
-        have = [w for w in played if w in bench and t in bench[w]]
+        have = [w for w in played if w in bench and t in bench[w]]       # weeks it played, with a lineup on record
         left = round(sum(bench[w][t]["left_on_bench"] for w in have), 2)
         got, best = sum(bench[w][t]["lineup_points"] for w in have), sum(bench[w][t]["best_possible"] for w in have)
         facts.append(fact("season_stat", "league", through_week=week, team=name[t], all_play_wins=r["all_play_wins"],
@@ -423,6 +436,8 @@ def _league_sections(v):
         tag = " -- the closest game of the week" if m["closest"] else " -- the biggest blowout of the week" if m["blowout"] else ""
         verb = "tied" if m["tied"] else "def."
         out.append(f"- **{m['team_a']}** {_pts(m['score_a'])} {verb} **{m['team_b']}** {_pts(m['score_b'])} (margin {_pts(m['margin'])}){tag}")
+    for f in _of(v, "no_game"):
+        out.append(f"- **{f['team']}**: no game this week (playoff bye or eliminated)")
     out += ["", "## Top and bottom", ""]
     scores = _of(v, "weekly_score")
     out.append("- High score: " + ", ".join(f"**{s['team']}** ({_pts(s['score'])})" for s in scores if s["is_high"]))
@@ -449,7 +464,8 @@ def _league_sections(v):
         out.append(f"| {f['team']} | {ap} | {_pts(f['expected_wins'])} | {f['actual_wins']:g} | {f['luck']:+.2f} | {f['weekly_highs']} | "
                    f"{f['weekly_lows']} | {f['longest_win_streak']} |")
     out += ["", "## Points left on the bench", "",
-            "Best possible is the highest-scoring lineup the team could have set from its own roster that week.", "",
+            "Best possible is the highest-scoring lineup the team could have set from its own roster that week."
+            + (" Teams with no game this week are left out." if _of(v, "no_game") else ""), "",
             "| Team | Lineup scored | Best possible | Left on bench | Season total left | Lineup efficiency |", "|---|---:|---:|---:|---:|---:|"]
     for f in sorted(_of(v, "bench"), key=lambda f: -f["left_on_bench"]):
         s = stat[f["team"]]
@@ -556,6 +572,9 @@ def render_group_chat(data):
     out = [f"Week {meta['week']} recap"]
     out.append("Results: " + "; ".join(f"{m['team_a']} {_pts(m['score_a'])} {'tied' if m['tied'] else 'def.'} {m['team_b']} {_pts(m['score_b'])}"
                                        for m in sorted(_of(v, "matchup"), key=lambda m: -m["margin"])))
+    idle = _of(v, "no_game")
+    if idle:
+        out.append("No game this week (playoff bye or eliminated): " + ", ".join(f["team"] for f in idle) + ".")
     out.append("High score: " + ", ".join(f"{s['team']} ({_pts(s['score'])})" for s in scores if s["is_high"])
                + ". Low score: " + ", ".join(f"{s['team']} ({_pts(s['score'])})" for s in scores if s["is_low"]) + ".")
     for s in _of(v, "top_starter")[:1]:
