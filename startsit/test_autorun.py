@@ -631,11 +631,13 @@ class TestPlanWaitsForTheLeagueSnapshot(unittest.TestCase):
         self.league_line(self.NOW)
         self.assertFalse(ar.league_snapshot_pending(self.dir, now))                 # today's, whatever the time it ran
 
-    def plan(self, *flags, on_sleep=None, scoreboard_taken=None):
+    def plan(self, *flags, on_sleep=None, scoreboard_taken=None, no_scoreboard=False, popup=False):
         """cmd_plan with everything outside it stood in for; the newest scoreboard snapshot was taken at
-        `scoreboard_taken` (default: now, i.e. fresh). -> (rc, sleeps, the plan job's log lines, what it printed)."""
-        sleeps, out = [], io.StringIO()
+        `scoreboard_taken` (default: now, i.e. fresh), or there is none. popup: leave out --no-popup; the message boxes
+        it raises are recorded in self.alerts. -> (rc, sleeps, the plan job's log lines, what it printed)."""
+        sleeps, out, self.alerts = [], io.StringIO(), []
         taken = scoreboard_taken or self.NOW
+        snapshot = None if no_scoreboard else (1, taken.isoformat())
 
         def sleep(s):
             sleeps.append(s)
@@ -648,9 +650,11 @@ class TestPlanWaitsForTheLeagueSnapshot(unittest.TestCase):
                 mock.patch.object(ar, "log_job_running", lambda: False), mock.patch.object(ar.bw, "connect_ro", lambda db: mock.Mock()), \
                 mock.patch.object(ar, "build_plan", lambda *a, **k: dict(built)), mock.patch.object(ar, "task_running", lambda *a, **k: False), \
                 mock.patch.object(ar, "register", lambda job, xml: (0, "ok")), mock.patch.object(ar, "whoami", lambda: "pc\\user"), \
-                mock.patch.object(ar.ld, "latest_ok", lambda con, resource: (1, taken.isoformat())), \
+                mock.patch.object(ar.ld, "latest_ok", lambda con, resource: snapshot), \
+                mock.patch.object(ar.sr, "show_alert", lambda title, text: self.alerts.append((title, text))), \
                 contextlib.redirect_stdout(out):
-            rc = ar.main(["plan", *flags, "--log-dir", str(self.dir), "--plan-file", str(self.dir / "plan.json"), "--no-popup"])
+            rc = ar.main(["plan", *flags, "--log-dir", str(self.dir), "--plan-file", str(self.dir / "plan.json")]
+                         + ([] if popup else ["--no-popup"]))
         log = self.dir / sr.SUMMARY_LOG
         lines = [ln for ln in log.read_text(encoding="utf-8").splitlines() if ar.PLAN_JOB in ln] if log.exists() else []
         return rc, sleeps, lines, out.getvalue()
@@ -700,6 +704,45 @@ class TestPlanWaitsForTheLeagueSnapshot(unittest.TestCase):
         # a dry run (no --register) prints the warning too
         _rc, _s, _lines, out = self.plan(scoreboard_taken=self.NOW - timedelta(hours=9))
         self.assertIn(ar.STALE_TAG, out)
+
+    def test_a_message_box_only_for_a_stale_scoreboard_after_an_ok_league_run(self):
+        old = self.NOW - timedelta(hours=9)                                          # before the 06:35 slot
+
+        def ok_league_only():      # each call starts from a log with only the league job's OK line (no plan line yet today)
+            (self.dir / sr.SUMMARY_LOG).unlink(missing_ok=True)
+            self.league_line(self.NOW)
+        for case, kw in (("old", dict(scoreboard_taken=old)), ("missing", dict(no_scoreboard=True))):
+            with self.subTest(case):
+                ok_league_only()
+                rc, _s, lines, _out = self.plan("--register", "--scheduled", popup=True, **kw)
+                self.assertEqual((rc, len(self.alerts)), (0, 1))
+                title, text = self.alerts[0]
+                self.assertIn(ar.STALE_TAG, title)
+                self.assertIn("logged OK for that slot", text)
+                self.assertIn("before the" if case == "old" else "no successful scoreboard", text)
+                self.assertIn("python startsit/autorun.py plan --register", text)
+                self.assertIn(ar.STALE_TAG, lines[-1])                             # the log line says so as before
+        # no box: a fresh scoreboard; --no-popup; a dry run (nothing registered, the output says it)
+        for flags, kw, stale in ((("--register", "--scheduled"), dict(popup=True), False),
+                                 (("--register", "--scheduled"), dict(scoreboard_taken=old), True), ((), dict(scoreboard_taken=old, popup=True), True)):
+            with self.subTest(flags=flags, kw=kw):
+                ok_league_only()
+                _rc, _s, lines, out = self.plan(*flags, **kw)
+                self.assertEqual(self.alerts, [])
+                self.assertEqual(ar.STALE_TAG in out, stale)                       # it did run (not skipped as done today)
+
+    def test_no_box_from_the_plan_when_the_league_run_failed_or_never_logged(self):
+        old = self.NOW - timedelta(hours=9)
+        self.league_line(self.NOW, status="FAILED")                                 # the runner raised its own box for this
+        rc, _s, lines, _out = self.plan("--register", "--scheduled", popup=True, scoreboard_taken=old)
+        self.assertEqual((rc, self.alerts), (0, []))
+        self.assertIn(ar.STALE_TAG, lines[-1])
+        (self.dir / sr.SUMMARY_LOG).unlink()                                        # no league line: the wait times out
+        rc, sleeps, lines, _out = self.plan("--register", "--scheduled", popup=True, scoreboard_taken=old)
+        self.assertEqual((rc, self.alerts), (0, []))
+        self.assertTrue(sleeps)                                                     # it ran (and waited), not skipped as done
+        self.assertIn("wasn't logged after 10 min", lines[-1])
+        self.assertIn(ar.STALE_TAG, lines[-1])
 
 
 class TestTaskDefinitions(unittest.TestCase):
