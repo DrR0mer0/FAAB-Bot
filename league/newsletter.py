@@ -154,16 +154,24 @@ def build_facts(con, week, owner_team=None):
     lineups = {w: ld.week_lineups(con, w) for w in played}
     if not lineups[week]:
         raise NewsletterError(f"no final lineups on record for week {week} -- run `python league/league_data.py snapshot`")
+    # A week is a playoff week when Yahoo flags any of its matchups as playoffs (consolation games are flagged too).
+    # Standings, all-play and luck count the regular season only, as Yahoo's standings do; playoff games get their
+    # own facts (playoff_game) and section.
+    playoff_weeks = [w for w in played if any(g["is_playoffs"] for g in games[w].values())]
+    regular = [w for w in played if w not in playoff_weeks]
+    if not regular:
+        raise NewsletterError(f"no regular-season week on record through week {week}")
     facts = [fact("meta", "league", season=season, week=week, weeks_played=len(played), teams=len(teams),
+                  regular_season_through=max(regular), playoff_weeks=playoff_weeks,
                   data_as_of={r: v[1][:16].replace("T", " ") + " UTC" for r, v in snaps.items()})]
 
-    # ---- teams with no matchup this week (playoff weeks: a bye, or out of the bracket). They are named as such,
+    # ---- teams with no matchup in a week (playoff weeks: a bye, or out of the bracket). They are named as such,
     # and every per-week figure below -- scores, all-play, highs and lows, bench, top players -- counts only the
     # teams that played; a team's season figures run over the weeks it had a game. The scoreboard alone can't tell
     # a bye from an elimination, so the fact doesn't say which.
-    idle = [t for t in teams if t not in games[week]]
-    for t in sorted(idle, key=lambda t: (name[t], t)):
-        facts.append(fact("no_game", "league", week=week, team=name[t], manager=boss[t]))
+    for w in played:
+        for t in sorted((t for t in teams if t not in games[w]), key=lambda t: (name[t], t)):
+            facts.append(fact("no_game", "league", week=w, team=name[t], manager=boss[t]))
 
     # ---- this week's results
     score = {w: {t: g["points"] for t, g in games[w].items()} for w in played}
@@ -193,10 +201,19 @@ def build_facts(con, week, owner_team=None):
         facts.append(fact("top_bench", "league", week=week, player=r["name"], position=r["position"], nfl_team=r["team"],
                           team=name[r["fantasy_team"]], points=r["points"]))
 
-    # ---- season to date: standings, all-play, luck, highs and lows, streaks
+    # ---- playoff games so far, each week's by bracket (the recapped week's are also under its results)
+    for w in playoff_weeks:
+        for a, b in sorted({tuple(sorted((t, g["opponent_team_id"]))) for t, g in games[w].items()}):
+            ga = games[w][a]
+            if not ga["is_tied"] and ga["winner_team_id"] == b:
+                a, b = b, a
+            facts.append(fact("playoff_game", "league", week=w, bracket="consolation" if ga["is_consolation"] else "playoffs",
+                              team_a=name[a], score_a=score[w][a], team_b=name[b], score_b=score[w][b], tied=bool(ga["is_tied"])))
+
+    # ---- regular season to date: standings, all-play, luck, highs and lows, streaks
     season_rows = {}
     for t in teams:
-        mine = [w for w in played if t in games[w]]          # the weeks this team had a game
+        mine = [w for w in regular if t in games[w]]         # the regular-season weeks this team had a game
         res = ["T" if games[w][t]["is_tied"] else "W" if games[w][t]["winner_team_id"] == t else "L" for w in mine]
         # all-play in a week is against the teams that played that week; expected wins divide by that week's field
         ap = [(sum(1 for o in score[w] if o != t and score[w][o] < score[w][t]), sum(1 for o in score[w] if o != t and score[w][o] > score[w][t]),
@@ -217,7 +234,7 @@ def build_facts(con, week, owner_team=None):
     order = sorted(teams, key=lambda t: (-season_rows[t]["actual_wins"], -season_rows[t]["points_for"], t))
     for rank, t in enumerate(order, start=1):
         r = season_rows[t]
-        facts.append(fact("standing", "league", through_week=week, rank=rank, team=name[t], manager=boss[t], wins=r["wins"], losses=r["losses"],
+        facts.append(fact("standing", "league", through_week=max(regular), rank=rank, team=name[t], manager=boss[t], wins=r["wins"], losses=r["losses"],
                           ties=r["ties"], points_for=r["points_for"], points_against=r["points_against"], streak_type=r["streak_type"],
                           streak_length=r["streak_length"]))
 
@@ -437,7 +454,8 @@ def _league_sections(v):
         verb = "tied" if m["tied"] else "def."
         out.append(f"- **{m['team_a']}** {_pts(m['score_a'])} {verb} **{m['team_b']}** {_pts(m['score_b'])} (margin {_pts(m['margin'])}){tag}")
     for f in _of(v, "no_game"):
-        out.append(f"- **{f['team']}**: no game this week (playoff bye or eliminated)")
+        if f["week"] == week:
+            out.append(f"- **{f['team']}**: no game this week (playoff bye or eliminated)")
     out += ["", "## Top and bottom", ""]
     scores = _of(v, "weekly_score")
     out.append("- High score: " + ", ".join(f"**{s['team']}** ({_pts(s['score'])})" for s in scores if s["is_high"]))
@@ -447,16 +465,33 @@ def _league_sections(v):
     for s in _of(v, "top_bench"):
         out.append(f"- Best player left on a bench: {s['player']} ({s['position']}, {s['nfl_team']}), {_pts(s['points'])} for {s['team']}")
     stat = {f["team"]: f for f in _of(v, "season_stat")}
-    out += ["", f"## Standings after week {week}", "",
+    playoffs = meta.get("playoff_weeks")
+    if playoffs:
+        out += ["", "## Playoffs", ""]
+        games = _of(v, "playoff_game")
+        for w in playoffs:
+            out.append(f"Week {w}:")
+            for label, bracket in (("Playoffs", "playoffs"), ("Consolation", "consolation")):
+                for g in (g for g in games if g["week"] == w and g["bracket"] == bracket):
+                    out.append(f"- {label}: **{g['team_a']}** {_pts(g['score_a'])} {'tied' if g['tied'] else 'def.'} **{g['team_b']}** "
+                               f"{_pts(g['score_b'])}")
+            idle = [f["team"] for f in _of(v, "no_game") if f["week"] == w]
+            if idle:
+                out.append("- No game (playoff bye or eliminated): " + ", ".join(idle))
+            out.append("")
+        out.pop()
+    out += ["", f"## Regular-season standings (final, through week {meta['regular_season_through']})" if playoffs
+            else f"## Standings after week {week}", "",
             "| Rank | Team | Manager | Record | Points for | Points against | Streak |", "|---:|---|---|---|---:|---:|---|"]
     formerly = {f["team"]: f["old_name"] for f in _of(v, "team_renamed")}
     for f in _of(v, "standing"):
         shown = f["team"] + (f" (formerly {formerly[f['team']]})" if f["team"] in formerly else "")
         out.append(f"| {f['rank']} | {shown} | {f['manager']} | {_record(f)} | {_pts(f['points_for'])} | {_pts(f['points_against'])} | "
                    f"{_streak(f)} |")
-    out += ["", "## Luck: record against the whole league", "",
+    out += ["", "## Luck: record against the whole league" + (" (regular season)" if playoffs else ""), "",
             "All-play is each team's record if it had played every other team every week. Expected wins is what that all-play rate "
-            "would have earned in the games actually played; luck is actual wins minus expected.", "",
+            "would have earned in the games actually played; luck is actual wins minus expected."
+            + (" Regular-season weeks only, like the standings; the weekly highs and lows and the streaks too." if playoffs else ""), "",
             "| Team | All-play | Expected wins | Actual wins | Luck | Weekly highs | Weekly lows | Longest win streak |",
             "|---|---|---:|---:|---:|---:|---:|---:|"]
     for f in sorted(stat.values(), key=lambda f: -f["luck"]):
@@ -465,7 +500,8 @@ def _league_sections(v):
                    f"{f['weekly_lows']} | {f['longest_win_streak']} |")
     out += ["", "## Points left on the bench", "",
             "Best possible is the highest-scoring lineup the team could have set from its own roster that week."
-            + (" Teams with no game this week are left out." if _of(v, "no_game") else ""), "",
+            + (" Teams with no game this week are left out." if any(f["week"] == week for f in _of(v, "no_game")) else "")
+            + (" The season total counts every week a team played, playoffs included." if playoffs else ""), "",
             "| Team | Lineup scored | Best possible | Left on bench | Season total left | Lineup efficiency |", "|---|---:|---:|---:|---:|---:|"]
     for f in sorted(_of(v, "bench"), key=lambda f: -f["left_on_bench"]):
         s = stat[f["team"]]
@@ -572,14 +608,14 @@ def render_group_chat(data):
     out = [f"Week {meta['week']} recap"]
     out.append("Results: " + "; ".join(f"{m['team_a']} {_pts(m['score_a'])} {'tied' if m['tied'] else 'def.'} {m['team_b']} {_pts(m['score_b'])}"
                                        for m in sorted(_of(v, "matchup"), key=lambda m: -m["margin"])))
-    idle = _of(v, "no_game")
+    idle = [f for f in _of(v, "no_game") if f["week"] == meta["week"]]
     if idle:
         out.append("No game this week (playoff bye or eliminated): " + ", ".join(f["team"] for f in idle) + ".")
     out.append("High score: " + ", ".join(f"{s['team']} ({_pts(s['score'])})" for s in scores if s["is_high"])
                + ". Low score: " + ", ".join(f"{s['team']} ({_pts(s['score'])})" for s in scores if s["is_low"]) + ".")
     for s in _of(v, "top_starter")[:1]:
         out.append(f"Player of the week: {s['player']}, {_pts(s['points'])} for {s['team']}.")
-    out.append("Standings: " + ", ".join(f"{f['rank']}. {f['team']} ({_record(f)})" for f in _of(v, "standing")))
+    out.append(("Regular-season standings: " if meta.get("playoff_weeks") else "Standings: ") + ", ".join(f"{f['rank']}. {f['team']} ({_record(f)})" for f in _of(v, "standing")))
     for f in _of(v, "team_renamed"):
         out.append(f"New name: {f['team']} is the team formerly known as {f['old_name']}.")
     worst = max(_of(v, "bench"), key=lambda f: f["left_on_bench"])

@@ -353,6 +353,9 @@ class TestRenderingsAndCheck(NewsletterCase):
         chat = newsletter.render_group_chat(self.data)
         self.assertLess(len(chat), 1200)
         self.assertIn("Standings: 1. Team Name 3 (2-1-1), 2. Team Name 1 (2-2), 3. Team Name 2 (2-2), 4. Team Name 4 (1-2-1)", chat)
+        self.assertNotIn("Regular-season", chat + md)                                  # no playoff week yet: as before
+        self.assertIn("## Standings after week 4", md)
+        self.assertNotIn("## Playoffs", md)
         self.assertIn("O.D.D.S. corner (for fun, not advice): 3 of its top 10 had a spike week; random darts average 1.1.", chat)
 
     def test_every_rendering_passes_the_check_and_an_added_fact_does_not(self):
@@ -488,28 +491,50 @@ class TestPlayoffWeek(LeagueDataCase):
         self.assertEqual({f["audience"] for f in self.of("bench_detail")}, {f"team:{t}" for t in PLAYOFF_TEAMS if t not in PLAYOFF_IDLE})
         self.assertEqual(self.of("score_check"), [])
 
-    def test_season_figures_run_over_the_weeks_a_team_played(self):
+    def test_standings_all_play_and_luck_are_the_regular_season_only(self):
+        meta = self.of("meta")[0]
+        self.assertEqual((meta["regular_season_through"], meta["playoff_weeks"]), (3, [4]))
         self.assertEqual(len(self.of("standing")), 12)
+        self.assertEqual({f["through_week"] for f in self.of("standing")}, {3})
         by_team = lambda facts, kind: {f["team"]: f for f in facts if f["kind"] == kind}
-        week3 = newsletter.build_facts(self.con, 3)["facts"]
-        drop_week = lambda f: {k: v for k, v in f.items() if k not in ("through_week", "rank")}
-        for t in PLAYOFF_IDLE:                     # a week without a game changes nothing about a team's season
-            for kind in ("standing", "season_stat"):
-                self.assertEqual(drop_week(by_team(self.facts, kind)[self.name(t)]), drop_week(by_team(week3, kind)[self.name(t)]), (t, kind))
-            self.assertEqual(by_team(self.facts, "season_stat")[self.name(t)]["bench_weeks"], 3)
+        week3 = newsletter.build_facts(self.con, 3)["facts"]          # the last regular-season week, recapped on its own
+        bench_keys = ("through_week", "bench_left_season", "bench_weeks", "lineup_efficiency_pct")
+        for t in PLAYOFF_TEAMS:                    # the playoff week changes nobody's standing, all-play or luck
+            with self.subTest(team=t):
+                self.assertEqual(by_team(self.facts, "standing")[self.name(t)], by_team(week3, "standing")[self.name(t)])
+                now, before = by_team(self.facts, "season_stat")[self.name(t)], by_team(week3, "season_stat")[self.name(t)]
+                self.assertEqual({k: v for k, v in now.items() if k not in bench_keys}, {k: v for k, v in before.items() if k not in bench_keys})
+                # bench totals count every week the team played, playoffs included
+                self.assertEqual(now["bench_weeks"], 3 if t in PLAYOFF_IDLE else 4)
         s3 = by_team(self.facts, "season_stat")[self.name(3)]
-        # weeks 1-3 against 11 others each, week 4 against the 7 others who played; team 3 beat everyone in week 4
-        self.assertEqual(s3["all_play_wins"] + s3["all_play_losses"] + s3["all_play_ties"], 3 * 11 + 7)
-        self.assertEqual(s3["expected_wins"], round(3 * 2 / 11 + 7 / 7, 2))
-        self.assertEqual((s3["weekly_highs"], s3["bench_weeks"]), (1, 4))
+        self.assertEqual(s3["all_play_wins"] + s3["all_play_losses"] + s3["all_play_ties"], 3 * 11)    # week 4's 7 games not counted
+        self.assertEqual((s3["expected_wins"], s3["weekly_highs"]), (round(3 * 2 / 11, 2), 0))      # week 4's high score not counted
+
+    def test_playoff_games_have_their_own_facts(self):
+        self.assertEqual([(g["week"], g["bracket"], g["team_a"], g["score_a"], g["team_b"], g["score_b"], g["tied"]) for g in self.of("playoff_game")],
+                         [(4, "playoffs", self.name(3), 100.0, self.name(6), 90.0, False), (4, "playoffs", self.name(5), 85.0, self.name(4), 80.0, False),
+                          (4, "consolation", self.name(10), 75.0, self.name(7), 70.0, False),
+                          (4, "consolation", self.name(9), 65.0, self.name(8), 60.0, False)])
+        self.assertTrue(all(g["audience"] == "league" for g in self.of("playoff_game")))
+        self.assertEqual([f["week"] for f in self.of("no_game")], [4, 4, 4, 4])      # weeks 1-3: everybody played
 
     def test_renderings_say_so_and_pass_the_check(self):
         recap = newsletter.render_recap(self.data, "league")
         for t in PLAYOFF_IDLE:
             self.assertIn(f"- **{self.name(t)}**: no game this week (playoff bye or eliminated)", recap)
         self.assertIn("Teams with no game this week are left out.", recap)
+        self.assertIn("The season total counts every week a team played, playoffs included.", recap)
+        self.assertIn("## Playoffs\n\nWeek 4:\n- Playoffs: **Team Name 3** 100.00 def. **Team Name 6** 90.00\n"
+                      "- Playoffs: **Team Name 5** 85.00 def. **Team Name 4** 80.00\n- Consolation: **Team Name 10** 75.00 def. **Team Name 7** 70.00\n"
+                      "- Consolation: **Team Name 9** 65.00 def. **Team Name 8** 60.00\n"
+                      "- No game (playoff bye or eliminated): Team Name 1, Team Name 11, Team Name 12, Team Name 2\n\n"
+                      "## Regular-season standings (final, through week 3)", recap)
+        self.assertIn("| 1 | Team Name 12 | Nick12 | 3-0 |", recap)                   # weeks 1-3 only
+        self.assertIn("## Luck: record against the whole league (regular season)", recap)
+        self.assertNotIn("## Standings after week", recap)
         chat = newsletter.render_group_chat(self.data)
         self.assertIn("No game this week (playoff bye or eliminated): Team Name 1, Team Name 11, Team Name 12, Team Name 2.", chat)
+        self.assertIn("Regular-season standings: 1. Team Name 12 (3-0)", chat)
         for audience, text in (("league", recap), ("league", chat), ("owner", newsletter.render_recap(self.data, "owner")),
                                ("team:1", newsletter.render_recap(self.data, "team:1")), ("team:3", newsletter.render_recap(self.data, "team:3"))):
             self.assertEqual(newsletter.check_text(text, self.data, audience), [], audience)
