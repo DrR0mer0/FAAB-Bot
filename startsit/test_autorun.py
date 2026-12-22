@@ -1,7 +1,9 @@
 """Tests for startsit/autorun.py: run times from the real 2026 schedule, the lineup comparison, MISSED handling,
 the end-of-season / no-matchup skip and the task definitions. No network, no Task Scheduler, no real DB."""
 import argparse
+import contextlib
 import gzip
+import io
 import json
 import sqlite3
 import tempfile
@@ -602,6 +604,102 @@ class TestOnDemand(unittest.TestCase):
         self.assertIn("--live-points", argv)
         self.assertTrue(argv[argv.index("--label") + 1].startswith("On demand (Tue 11-10 08:15)"))
         self.assertTrue(argv[argv.index("--out") + 1].endswith("2026_week10_ondemand_20261110_081530.json"))
+
+
+class TestPlanWaitsForTheLeagueSnapshot(unittest.TestCase):
+    """2026-12-22: waking at 07:11:30 after sleeping through 06:35 and 06:45, the league snapshot and the plan started
+    together, and the plan read the day before's scoreboard (no week-16 matchups yet): no runs planned. A scheduled
+    plan now waits until the league job's day's run has logged its line."""
+    NOW = utc("2026-12-22T15:11:30")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+        self.t = [self.NOW]
+
+    def league_line(self, when, status="OK"):
+        with open(self.dir / sr.SUMMARY_LOG, "a", encoding="utf-8") as f:
+            f.write(f"{ar.to_local(when):%Y-%m-%d %H:%M:%S}  league    {status:6} exit={0 if status == 'OK' else 1}  [LEAGUE DATA] "
+                    f"teams ok: 12 rows; scoreboard {'ok' if status == 'OK' else 'FAILED'}\n")
+
+    def test_pending_until_the_days_league_run_has_logged(self):
+        now = ar.to_local(self.NOW).replace(tzinfo=None)
+        self.assertTrue(ar.league_snapshot_pending(self.dir, now))                  # no log at all
+        self.league_line(self.NOW - timedelta(days=1))
+        self.assertTrue(ar.league_snapshot_pending(self.dir, now))                  # yesterday's doesn't count
+        self.league_line(self.NOW)
+        self.assertFalse(ar.league_snapshot_pending(self.dir, now))                 # today's, whatever the time it ran
+
+    def plan(self, *flags, on_sleep=None, scoreboard_taken=None):
+        """cmd_plan with everything outside it stood in for; the newest scoreboard snapshot was taken at
+        `scoreboard_taken` (default: now, i.e. fresh). -> (rc, sleeps, the plan job's log lines, what it printed)."""
+        sleeps, out = [], io.StringIO()
+        taken = scoreboard_taken or self.NOW
+
+        def sleep(s):
+            sleeps.append(s)
+            self.t[0] += timedelta(seconds=s)
+            if on_sleep:
+                on_sleep(len(sleeps))
+        built = {"schedule_source": "fixture", "end_week": 17, "end_week_source": "test", "roster_snapshot_taken_at": None,
+                 "weeks_without_runs": {}, "entries": []}
+        with mock.patch.object(ar, "utcnow", lambda: self.t[0]), mock.patch.object(ar.time, "sleep", sleep), \
+                mock.patch.object(ar, "log_job_running", lambda: False), mock.patch.object(ar.bw, "connect_ro", lambda db: mock.Mock()), \
+                mock.patch.object(ar, "build_plan", lambda *a, **k: dict(built)), mock.patch.object(ar, "task_running", lambda *a, **k: False), \
+                mock.patch.object(ar, "register", lambda job, xml: (0, "ok")), mock.patch.object(ar, "whoami", lambda: "pc\\user"), \
+                mock.patch.object(ar.ld, "latest_ok", lambda con, resource: (1, taken.isoformat())), \
+                contextlib.redirect_stdout(out):
+            rc = ar.main(["plan", *flags, "--log-dir", str(self.dir), "--plan-file", str(self.dir / "plan.json"), "--no-popup"])
+        log = self.dir / sr.SUMMARY_LOG
+        lines = [ln for ln in log.read_text(encoding="utf-8").splitlines() if ar.PLAN_JOB in ln] if log.exists() else []
+        return rc, sleeps, lines, out.getvalue()
+
+    def test_a_scheduled_plan_waits_for_the_snapshot_to_finish(self):
+        rc, sleeps, lines, out = self.plan("--register", "--scheduled", on_sleep=lambda n: n == 2 and self.league_line(self.NOW))
+        self.assertEqual((rc, len(sleeps)), (0, 2))                                 # planned once the league line was there
+        self.assertNotIn("wasn't logged", lines[-1])
+        self.assertNotIn(ar.STALE_TAG, lines[-1] + out)                             # OK and a fresh scoreboard: nothing to say
+
+    def test_it_goes_ahead_after_plan_wait_and_says_so(self):
+        rc, sleeps, lines, _out = self.plan("--register", "--scheduled", scoreboard_taken=self.NOW - timedelta(days=1))
+        self.assertEqual(rc, 0)
+        self.assertGreaterEqual(sum(sleeps), ar.PLAN_WAIT.total_seconds())
+        self.assertLessEqual(sum(sleeps), ar.PLAN_WAIT.total_seconds() + ar.WAIT_POLL_S)
+        self.assertIn("today's league snapshot wasn't logged after 10 min: planned from the newest on record", lines[-1])
+        self.assertIn(ar.STALE_TAG, lines[-1])                                      # and the day before's scoreboard is stale
+
+    def test_no_wait_when_the_snapshot_is_done_or_the_plan_is_run_by_hand(self):
+        self.league_line(self.NOW - timedelta(minutes=36))                          # the 06:35 run, on time
+        self.assertEqual(self.plan("--register", "--scheduled")[1], [])
+        (self.dir / sr.SUMMARY_LOG).unlink()
+        self.assertEqual(self.plan("--register")[1], [])                            # by hand: no league line, no wait either
+
+    def test_a_failed_league_run_ends_the_wait_but_the_plan_says_its_data_is_stale(self):
+        # a FAILED line counts as the run having happened (the runner writes one whatever the outcome), so no wait --
+        # but the plan must not pass quietly: a run with a failed resource may have left the scoreboard a day old
+        self.league_line(self.NOW, status="FAILED")
+        rc, sleeps, lines, out = self.plan("--register", "--scheduled", scoreboard_taken=self.NOW - timedelta(days=1))
+        self.assertEqual((rc, sleeps), (0, []))                                     # it still plans and registers
+        self.assertTrue(lines[-1].split()[3] == "OK" and f"[STARTSIT PLAN] {ar.STALE_TAG} " in lines[-1], lines[-1])
+        self.assertIn("logged FAILED", lines[-1])
+        self.assertIn("the newest scoreboard snapshot is from", lines[-1])
+        self.assertIn("re-run the plan after a good league snapshot", lines[-1])
+        self.assertIn(f"{ar.STALE_TAG} the league snapshot of the", out)
+        self.assertIn("run `python startsit/autorun.py plan --register` again", out)
+        self.assertEqual(len(json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))["stale_data"]), 2)
+
+    def test_stale_when_only_the_scoreboard_is_old_or_missing(self):
+        con = mock.Mock()
+        self.league_line(self.NOW)                                                  # the run logged OK...
+        for taken, expect in ((self.NOW, []), (self.NOW - timedelta(hours=9), ["before the"]), (None, ["no successful scoreboard"])):
+            with self.subTest(taken=taken), mock.patch.object(ar.ld, "latest_ok", lambda c, r: taken and (1, taken.isoformat())):
+                got = ar.stale_league_data(con, self.dir, self.NOW, tz=PT)
+                self.assertEqual(len(got), len(expect), got)
+                self.assertTrue(all(e in g for e, g in zip(expect, got)), got)      # ...but its scoreboard fetch failed
+        # a dry run (no --register) prints the warning too
+        _rc, _s, _lines, out = self.plan(scoreboard_taken=self.NOW - timedelta(hours=9))
+        self.assertIn(ar.STALE_TAG, out)
 
 
 class TestTaskDefinitions(unittest.TestCase):

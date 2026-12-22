@@ -33,6 +33,11 @@ HOW IT IS SCHEDULED -- two Task Scheduler tasks (registered by `scheduled_run.py
                        longer start at least 10 minutes before its kickoff is MISSED: a log line and a
                        notification, never a late run for a cluster that has locked. An earlier due run that a
                        later one supersedes is skipped.
+  The scheduled plan first waits (up to PLAN_WAIT) until the league job's most recent 06:35 run has logged its line
+  in scheduled_runs.log -- it reads that snapshot's scoreboard and roster, and catch-up on waking can start both jobs
+  at the same moment (2026-12-22: no week-16 runs planned). A failed run logs a line too, so every plan also checks
+  its data (stale_league_data): a FAILED league run of that slot, or a newest scoreboard older than it, is printed and
+  logged as [PLAN STALE DATA] -- the plan still registers, but a newly published week may be missing from it.
   After a pre-lock run the plan is recomputed from the fresh snapshot; if my roster now needs a different set of
   runs (a player added since the morning), the plan task is started again to re-register the run task. The run
   task never re-registers itself.
@@ -110,6 +115,8 @@ PLAN_WAIT = timedelta(minutes=10)        # the plan job only reads (WAL), so aft
 WAIT_POLL_S = 20
 # The log jobs win (sign-in catch-up can start everything at once): a start/sit task waits while one of these is running.
 LOG_TASKS = ("tracker-log-thu", "tracker-log-sun")
+# The scheduled plan also waits (up to PLAN_WAIT) for this runner job's day's league snapshot: the plan reads it.
+LEAGUE_JOB = "league"
 END_WEEK_DEFAULT = 17
 NOT_PLAYING = {"IR", "IR+", "NA"}
 PLAN_JOB, RUN_JOB = "startsit-plan", "startsit-run"
@@ -639,6 +646,55 @@ def task_running(job=None, path=None):
     return p.returncode == 0 and any(ln.split(":", 1)[0].strip() == "Status" and "Running" in ln for ln in p.stdout.splitlines())
 
 
+def league_snapshot_pending(log_dir, now=None):
+    """Has the league job's most recent due run (06:35) not logged its line in scheduled_runs.log yet? The line is
+    written when that run ends, whatever its outcome, so this is True while today's snapshot is still being taken --
+    or hasn't started. Why the scheduled plan waits on it (2026-12-22): the PC slept through 06:35 and 06:45, Task
+    Scheduler's missed-start catch-up started both jobs on waking at 07:11:30, and the plan finished at 07:11:32 on
+    the day before's scoreboard, which had no week-16 matchups yet -- so it planned no runs. A sign-in delay wouldn't
+    help: catch-up on waking ignores it."""
+    now = now or to_local(utcnow()).replace(tzinfo=None)
+    return not sr.already_handled(LEAGUE_JOB, now, log_dir)
+
+
+STALE_TAG = "[PLAN STALE DATA]"
+
+
+def stale_league_data(con, log_dir, now, tz=None):
+    """Why the plan's league data may be out of date, [] if it isn't: the league job's most recent due run (06:35)
+    logged FAILED -- a run with any failed resource does -- or the newest successful scoreboard snapshot is older than
+    that slot (a failed scoreboard fetch, a run that hasn't happened, or the PC asleep through it). The waiting above
+    ends on a FAILED line too, since a line is written whatever the outcome, so this is what says the plan may be
+    working from the day before's matchups."""
+    due = sr.due_instant(LEAGUE_JOB, to_local(now, tz).replace(tzinfo=None))
+    reasons = []
+    try:
+        lines = (Path(log_dir) / sr.SUMMARY_LOG).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        lines = []
+    status = None
+    for ln in lines:
+        parts = ln.split()
+        if len(parts) > 3 and parts[2] == LEAGUE_JOB:
+            try:
+                when = datetime.strptime(f"{parts[0]} {parts[1]}", "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            if when >= due:
+                status = parts[3]
+    if status is not None and status != "OK":
+        reasons.append(f"the league snapshot of the {due:%a %H:%M} slot logged {status}")
+    snap = ld.latest_ok(con, "scoreboard")
+    if snap is None:
+        reasons.append("no successful scoreboard snapshot on record")
+    else:
+        taken = datetime.fromisoformat(snap[1])
+        if taken < from_local(due, tz):
+            reasons.append(f"the newest scoreboard snapshot is from {to_local(taken, tz):%a %m-%d %H:%M}, before the {due:%a %H:%M} "
+                           "league slot -- matchups published since are missing")
+    return reasons
+
+
 def log_job_running():
     """Is a scheduled tracker log job running right now (Task Scheduler's own state, so a crashed run leaves nothing
     stale)? A `log` run by hand isn't seen -- the DB is in WAL mode and every connection waits 30 s for a lock."""
@@ -923,6 +979,13 @@ def cmd_plan(args):
             print(f"[SKIP] {PLAN_JOB}: today's plan is already in {sr.SUMMARY_LOG}")
             return 0
     season = args.season or (now.year if now.month >= 3 else now.year - 1)
+    note = ""
+    if args.register and args.scheduled:      # a plan by hand is deliberate: it plans from what is on record
+        clear, waited = wait_for_log_jobs(utcnow() + PLAN_WAIT, running=lambda: league_snapshot_pending(log_dir))
+        if waited:
+            print(f"[STARTSIT PLAN] waited {waited:.0f} s for today's league snapshot" + ("" if clear else "; going ahead"))
+        if not clear:
+            note = f" | today's league snapshot wasn't logged after {PLAN_WAIT.seconds // 60} min: planned from the newest on record"
     if args.register:
         clear, waited = wait_for_log_jobs(utcnow() + PLAN_WAIT)
         if waited:
@@ -933,6 +996,7 @@ def cmd_plan(args):
             plan = build_plan(con, now, season, download=None if args.no_download else _download, raw_dir=args.raw_dir,
                               league_raw_dir=args.league_raw_dir, horizon=None if args.table else HORIZON,
                               cache=Path(args.out_dir) / "games.csv", assume_pending=args.table)
+            plan["stale_data"] = stale_league_data(con, log_dir, now)
         finally:
             con.close()
     except Exception as e:  # noqa: BLE001
@@ -944,6 +1008,10 @@ def cmd_plan(args):
         else:
             print(f"[STARTSIT PLAN] FAILED: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
+    stale = plan["stale_data"]
+    for why in stale:      # the plan still runs: an older snapshot is better than no runs at all, but it must not pass quietly
+        print(f"{STALE_TAG} {why}. A week whose matchups were published since then has no runs in this plan; after the "
+              "league snapshot succeeds, run `python startsit/autorun.py plan --register` again.")
     print(f"[STARTSIT PLAN] schedule: {plan['schedule_source']}; end_week {plan['end_week']} ({plan['end_week_source']}); "
           f"roster snapshot {plan['roster_snapshot_taken_at']}")
     for w, why in plan["weeks_without_runs"].items():
@@ -964,8 +1032,9 @@ def cmd_plan(args):
     rc, msg = register(RUN_JOB, run_task_xml(whoami(), plan["entries"], now))
     write_plan(args.plan_file, plan)
     upcoming = [e for e in plan["entries"] if datetime.fromisoformat(e["run_at"]) > now]
-    summary = (f"[STARTSIT PLAN] {len(upcoming)} run(s) in the next {HORIZON.days} days"
-               + (f": {'; '.join(describe(e) for e in upcoming)}" if upcoming else "") + f" | schedule: {plan['schedule_source']}")
+    summary = ("[STARTSIT PLAN] " + (f"{STALE_TAG} {'; '.join(stale)} -- re-run the plan after a good league snapshot | " if stale else "")
+               + f"{len(upcoming)} run(s) in the next {HORIZON.days} days"
+               + (f": {'; '.join(describe(e) for e in upcoming)}" if upcoming else "") + f" | schedule: {plan['schedule_source']}" + note)
     print(write_line(log_dir, now_local, PLAN_JOB, "OK" if rc == 0 else "FAILED", rc,
                      summary if rc == 0 else f"[STARTSIT PLAN] could not register {task_path(RUN_JOB)}: {msg}"))
     if rc != 0 and not args.no_popup:
