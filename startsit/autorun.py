@@ -37,8 +37,9 @@ HOW IT IS SCHEDULED -- two Task Scheduler tasks (registered by `scheduled_run.py
   in scheduled_runs.log -- it reads that snapshot's scoreboard and roster, and catch-up on waking can start both jobs
   at the same moment (2026-12-22: no week-16 runs planned). A failed run logs a line too, so every plan also checks
   its data (stale_league_data): a FAILED league run of that slot, or a newest scoreboard older than it, is printed and
-  logged as [PLAN STALE DATA] -- the plan still registers, but a newly published week may be missing from it. A stale
-  or missing scoreboard after an OK league run also raises a message box (a FAILED run has the runner's own).
+  logged as [PLAN STALE DATA] -- the plan still registers, but a newly published week may be missing from it. A
+  message box too, when the wait timed out with no league line ("league snapshot didn't run before planning") or the
+  scoreboard is stale or missing after an OK league run (a FAILED run has the runner's own box).
   After a pre-lock run the plan is recomputed from the fresh snapshot; if my roster now needs a different set of
   runs (a player added since the morning), the plan task is started again to re-register the run task. The run
   task never re-registers itself.
@@ -988,12 +989,13 @@ def cmd_plan(args):
             print(f"[SKIP] {PLAN_JOB}: today's plan is already in {sr.SUMMARY_LOG}")
             return 0
     season = args.season or (now.year if now.month >= 3 else now.year - 1)
-    note = ""
+    note, league_timed_out = "", False
     if args.register and args.scheduled:      # a plan by hand is deliberate: it plans from what is on record
         clear, waited = wait_for_log_jobs(utcnow() + PLAN_WAIT, running=lambda: league_snapshot_pending(log_dir))
         if waited:
             print(f"[STARTSIT PLAN] waited {waited:.0f} s for today's league snapshot" + ("" if clear else "; going ahead"))
         if not clear:
+            league_timed_out = True
             note = f" | today's league snapshot wasn't logged after {PLAN_WAIT.seconds // 60} min: planned from the newest on record"
     if args.register:
         clear, waited = wait_for_log_jobs(utcnow() + PLAN_WAIT)
@@ -1048,11 +1050,23 @@ def cmd_plan(args):
                      summary if rc == 0 else f"[STARTSIT PLAN] could not register {task_path(RUN_JOB)}: {msg}"))
     if rc != 0 and not args.no_popup:
         sr.show_alert("FAAB start/sit: plan FAILED", f"Could not register {task_path(RUN_JOB)}: {msg}")
-    # A stale or missing scoreboard after an OK league run gets a box of its own: nothing else would raise one. (A FAILED
-    # league run already raised the runner's box; with no league line at all -- the wait timed out -- only the log line
-    # says so.) A backstop: the league job is OK only when every resource of its snapshot was, so this fires only when
-    # the two records disagree (clock skew, the plan reading another DB, a resource failure made non-fatal later).
-    if rc == 0 and stale and league_run_status(log_dir, now) == "OK" and not args.no_popup:
+    # Message boxes, on a registering run only (a dry run returned above) and never with --no-popup. A FAILED league run
+    # gets none from here: the runner raised its own box for it.
+    status = league_run_status(log_dir, now)
+    if rc == 0 and league_timed_out and status is None and not args.no_popup:
+        # the wait ran out and the league job still hasn't logged the latest 06:35 slot: nothing else would say so
+        due = sr.due_instant(LEAGUE_JOB, to_local(now).replace(tzinfo=None))
+        sr.show_alert("FAAB start/sit: league snapshot didn't run before planning",
+                      f"The league snapshot of the {due:%a %m-%d %H:%M} slot had logged nothing in {sr.SUMMARY_LOG} after "
+                      f"{PLAN_WAIT.seconds // 60} minutes, so the start/sit plan was made from the newest snapshot on record"
+                      + (":\n" + "\n".join(f"- {why}" for why in stale) if stale else ".")
+                      + f"\n\nThe plan was registered anyway ({len(upcoming)} run(s) in the next {HORIZON.days} days); a week whose "
+                        "matchups were published since has no runs in it.\n\nRun the league snapshot "
+                        "(python league/league_data.py snapshot), then re-run:\npython startsit/autorun.py plan --register")
+    # A stale or missing scoreboard after an OK league run: nothing else would raise a box. A backstop: the league job is
+    # OK only when every resource of its snapshot was, so this fires only when the two records disagree (clock skew, the
+    # plan reading another DB, a resource failure made non-fatal later).
+    elif rc == 0 and stale and status == "OK" and not args.no_popup:
         sr.show_alert(f"FAAB start/sit: {STALE_TAG} plan made from an old scoreboard",
                       "\n".join(f"- {why}" for why in stale)
                       + f"\n\nThe league snapshot job logged OK for that slot, yet the newest scoreboard on record is older than "

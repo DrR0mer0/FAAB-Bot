@@ -731,18 +731,39 @@ class TestPlanWaitsForTheLeagueSnapshot(unittest.TestCase):
                 self.assertEqual(self.alerts, [])
                 self.assertEqual(ar.STALE_TAG in out, stale)                       # it did run (not skipped as done today)
 
-    def test_no_box_from_the_plan_when_the_league_run_failed_or_never_logged(self):
-        old = self.NOW - timedelta(hours=9)
+    def test_no_box_from_the_plan_when_the_league_run_failed(self):
         self.league_line(self.NOW, status="FAILED")                                 # the runner raised its own box for this
-        rc, _s, lines, _out = self.plan("--register", "--scheduled", popup=True, scoreboard_taken=old)
+        rc, _s, lines, _out = self.plan("--register", "--scheduled", popup=True, scoreboard_taken=self.NOW - timedelta(hours=9))
         self.assertEqual((rc, self.alerts), (0, []))
         self.assertIn(ar.STALE_TAG, lines[-1])
-        (self.dir / sr.SUMMARY_LOG).unlink()                                        # no league line: the wait times out
-        rc, sleeps, lines, _out = self.plan("--register", "--scheduled", popup=True, scoreboard_taken=old)
-        self.assertEqual((rc, self.alerts), (0, []))
-        self.assertTrue(sleeps)                                                     # it ran (and waited), not skipped as done
-        self.assertIn("wasn't logged after 10 min", lines[-1])
+
+    def test_a_box_when_the_wait_times_out_with_no_league_line(self):
+        rc, sleeps, lines, _out = self.plan("--register", "--scheduled", popup=True, scoreboard_taken=self.NOW - timedelta(days=1))
+        self.assertTrue(sleeps)                                                     # it ran and waited the 10 minutes
+        self.assertEqual((rc, len(self.alerts)), (0, 1))
+        title, text = self.alerts[0]
+        self.assertEqual(title, "FAAB start/sit: league snapshot didn't run before planning")
+        self.assertIn("had logged nothing in scheduled_runs.log after 10 minutes", text)
+        self.assertIn("the newest scoreboard snapshot is from", text)              # the stale reasons ride along
+        self.assertIn("python league/league_data.py snapshot", text)
+        self.assertIn("re-run:\npython startsit/autorun.py plan --register", text)
+        self.assertIn("wasn't logged after 10 min", lines[-1])                     # and the log line says so as before
         self.assertIn(ar.STALE_TAG, lines[-1])
+        # same rules as the other box: none with --no-popup; none from a run that doesn't wait (by hand, or a dry run)
+        for flags, popup in ((("--register", "--scheduled"), False), (("--register",), True), ((), True)):
+            with self.subTest(flags=flags, popup=popup):
+                (self.dir / sr.SUMMARY_LOG).unlink(missing_ok=True)
+                self.plan(*flags, popup=popup, scoreboard_taken=self.NOW - timedelta(days=1))
+                self.assertEqual(self.alerts, [])
+
+    def test_a_normal_on_time_run_raises_nothing(self):
+        self.league_line(self.NOW - timedelta(minutes=36))                          # the 06:35 run logged OK...
+        rc, sleeps, lines, out = self.plan("--register", "--scheduled", popup=True,
+                                           scoreboard_taken=self.NOW - timedelta(minutes=36))   # ...with its scoreboard
+        self.assertEqual((rc, sleeps, self.alerts), (0, [], []))
+        self.assertTrue(lines and lines[-1].split()[3] == "OK", lines)               # it did plan and register
+        self.assertNotIn(ar.STALE_TAG, lines[-1] + out)
+        self.assertNotIn("wasn't logged", lines[-1])
 
 
 class TestTaskDefinitions(unittest.TestCase):
