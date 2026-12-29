@@ -28,7 +28,7 @@ The standing designations in `CLAUDE.md` (Methodology rules) leave very little c
 - **2023** is spent (Group 8 reserve test).
 - **2024** is the dev slice and is not virgin.
 - **2025** is closed.
-- **2026 is the held-out test slice for ODDS.2027** (user decision, Nov 2026). Whichever of production, shadow or the v3 candidate wins the 2026 head-to-head becomes the baseline ODDS.2027 has to beat.
+- **2026 is the held-out test slice for ODDS.2027** (user decision, Nov 2026). **Baseline (amended 2026-12-29, before any week 17 run):** ODDS.2027 must beat all three 2026 models: the 10-feature model, the 13-feature model and the v3 candidate. Each comparison is over the same weeks and on the same pool for both models. The candidate only has weeks 11–17, so the comparison against it covers those weeks only. This replaces the earlier rule, under which whichever model won the 2026 head-to-head became the single baseline. The amendment was written after seeing 2026 results through week 16.
 - **2027 live weeks** are the prospective confirmation, the same way 2026 weeks confirm promotions now.
 
 Consequences to settle before anything trains:
@@ -92,7 +92,7 @@ Ordered roughly by dependency. Each one names its source and its status.
 - **Source:** Backlog "With the retrain above, as one v3 change set". Kept here so they ship in one retrain:
   1. **Calibration.** Train on QB/RB/WR/TE rows only and recompute `scale_pos_weight` from that population (about 6, not 20.13). Then check calibration. If scores still run high, calibrate them, or state plainly that they are ranks.
   2. **Labels under the league's full scoring**, sacks and returns included.
-  3. **Pick-sixes (−4) and fumbles lost after a lateral** as tracker scoring version 3. Run `check-scoring` first.
+  3. **Pick-sixes (−4) and fumbles lost outside the rushing, receiving and sack columns** as tracker scoring version 3. Yahoo docks these fumbles on offensive plays, kickoff returns and muffed punts. The fix is `fumbles_lost_total` in place of the three-column sum from 2025 on; earlier files don't have it, so historical labels need play-by-play. Details, effects and the acceptance test are in the `CLAUDE.md` Backlog. Run `check-scoring` first.
   4. **Zero-touch games.** Rebuild trailing windows from snap counts (2012+) so a game played without a stat counts as 0.
 - **Status:** not started.
 
@@ -232,7 +232,7 @@ Ordered roughly by dependency. Each one names its source and its status.
 4. **C + D** as one retrain on B's infrastructure.
 5. **E** built and tested against the C+D model.
 6. **F stage 2** trained on B's backtests and tested on 2026.
-7. **2027 season:** ODDS.2027 runs live alongside the 2026 winner, with Trust displayed.
+7. **2027 season:** ODDS.2027 runs live alongside the three 2026 models it has to beat (section 2), with Trust displayed.
 8. **G** (trade engine) can be built in the offseason on current projections, independent of B–F, and ready by about 2027 week 3. First step: check what trade data the Yahoo API returns.
 9. **H** (league configurations): add the tier-1 test configs early, before G and E build on settings. Tier 2 before the 2027 season; tier 3 only if the league adopts IDP.
 
@@ -255,3 +255,4 @@ Ordered roughly by dependency. Each one names its source and its status.
 - 2026-12-13: workstream G (trade engine) added, with an order item and an open question. From a claude.ai chat.
 - 2026-12-13: G's open question answered (redraft); workstream H (league configurations: coverage tiers, IDP hooks, platform adapters) added, with an order item. From a claude.ai chat.
 - 2026-12-18: workstream A: "Cases for step 3" (Walker → Johnson, Irving → Tucker, Hockenson → Bartholomew; pre-game facts only, no week 13–17 outcomes) and "Design points the cases add for step 3" added. From a claude.ai chat.
+- 2026-12-29: section 2's baseline rule amended before any week 17 run, after seeing results through week 16: ODDS.2027 must beat all three 2026 models, not only the head-to-head winner (section 4, item 7 updated to match). Workstream C item 3 updated: fumbles lost outside the three columns, per the `CLAUDE.md` Backlog.
